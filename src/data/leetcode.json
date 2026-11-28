@@ -1,17 +1,17 @@
 {
   "username": "anagke-59",
-  "solvedCount": 2526,
+  "solvedCount": 0,
   "totalQuestions": 3500,
-  "easySolved": 756,
+  "easySolved": 0,
   "easyTotal": 1098,
-  "mediumSolved": 1365,
+  "mediumSolved": 0,
   "mediumTotal": 2350,
-  "hardSolved": 405,
+  "hardSolved": 0,
   "hardTotal": 1064,
   "ranking": 0,
   "contributionPoints": 0,
-  "totalActiveDays": 1203,
-  "recentYearActiveDays": 274,
+  "totalActiveDays": 1204,
+  "recentYearActiveDays": 275,
   "currentStreak": 30,
   "maxStreak": 73,
   "activeYears": [
@@ -39,7 +39,7 @@
       "streak": 63
     },
     "2026": {
-      "totalActiveDays": 274,
+      "totalActiveDays": 275,
       "streak": 30
     }
   },
@@ -1246,9 +1246,10 @@
     "1795478400": 1,
     "1795564800": 5,
     "1795651200": 5,
-    "1795737600": 1
+    "1795737600": 1,
+    "1795824000": 1
   },
-  "scrapedAt": "2026-11-27T23:59:42.487Z",
+  "scrapedAt": "2026-11-28T12:54:35.424Z",
   "medals": [
     {
       "slug": "200-days-badge-2026",
