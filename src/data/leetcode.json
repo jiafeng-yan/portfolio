@@ -1,12 +1,12 @@
 {
   "username": "anagke-59",
-  "solvedCount": 0,
+  "solvedCount": 2526,
   "totalQuestions": 3500,
-  "easySolved": 0,
+  "easySolved": 756,
   "easyTotal": 1098,
-  "mediumSolved": 0,
+  "mediumSolved": 1365,
   "mediumTotal": 2350,
-  "hardSolved": 0,
+  "hardSolved": 405,
   "hardTotal": 1064,
   "ranking": 0,
   "contributionPoints": 0,
@@ -1249,7 +1249,7 @@
     "1795737600": 1,
     "1795824000": 1
   },
-  "scrapedAt": "2026-11-28T12:54:35.424Z",
+  "scrapedAt": "2026-11-28T22:27:46.171Z",
   "medals": [
     {
       "slug": "200-days-badge-2026",
