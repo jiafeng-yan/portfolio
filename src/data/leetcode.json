@@ -3,15 +3,15 @@
   "solvedCount": 2526,
   "totalQuestions": 3500,
   "easySolved": 756,
-  "easyTotal": 1098,
+  "easyTotal": 1099,
   "mediumSolved": 1365,
-  "mediumTotal": 2350,
+  "mediumTotal": 2352,
   "hardSolved": 405,
-  "hardTotal": 1064,
+  "hardTotal": 1065,
   "ranking": 0,
   "contributionPoints": 0,
-  "totalActiveDays": 1204,
-  "recentYearActiveDays": 275,
+  "totalActiveDays": 1205,
+  "recentYearActiveDays": 276,
   "currentStreak": 30,
   "maxStreak": 73,
   "activeYears": [
@@ -39,7 +39,7 @@
       "streak": 63
     },
     "2026": {
-      "totalActiveDays": 275,
+      "totalActiveDays": 276,
       "streak": 30
     }
   },
@@ -1247,9 +1247,10 @@
     "1795564800": 5,
     "1795651200": 5,
     "1795737600": 1,
-    "1795824000": 1
+    "1795824000": 1,
+    "1795910400": 1
   },
-  "scrapedAt": "2026-11-28T22:27:46.171Z",
+  "scrapedAt": "2026-11-29T13:14:05.837Z",
   "medals": [
     {
       "slug": "200-days-badge-2026",
