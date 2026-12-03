@@ -1,7 +1,7 @@
 {
   "username": "jiafeng-yan",
   "userStats": {
-    "publicRepos": 10,
+    "publicRepos": 11,
     "followers": 4,
     "following": 10,
     "createdAt": "2022-04-03T13:49:59Z",
@@ -219,9 +219,10 @@
     "1795910400": 5,
     "1795996800": 5,
     "1796083200": 5,
-    "1796169600": 4
+    "1796169600": 4,
+    "1796256000": 6
   },
-  "totalContributions": 1415,
+  "totalContributions": 1421,
   "yearlyStats": {
     "2022": {
       "total": 1,
@@ -240,11 +241,11 @@
       "weeks": 53
     },
     "2026": {
-      "total": 1349,
+      "total": 1355,
       "weeks": 53
     }
   },
-  "activeDays": 210,
+  "activeDays": 211,
   "achievements": [
     {
       "slug": "pull-shark",
@@ -254,6 +255,6 @@
       "detail": "2 次 Pull Request 被合并"
     }
   ],
-  "scrapedAt": "2026-12-03T03:41:38.756Z",
+  "scrapedAt": "2026-12-03T18:01:24.701Z",
   "tokenUsed": true
 }
