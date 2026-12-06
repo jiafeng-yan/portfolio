@@ -133,6 +133,24 @@ const projects = [
     status: '省级二等奖'
   },
   {
+    id: 'finrolerag',
+    title: 'FinRoleRAG：金融长文档双通道可追溯 RAG 与评测系统',
+    subtitle: '后端与核验开发 · 金融公告与多方合同可追溯检索工作台',
+    venue: '合作开源',
+    period: '2026.11 — 2026.12',
+    category: 'build',
+    description: '面向 A 股长公告（400 份 / 1,198 切块）与多方金融合同跨段指代丢失、主体/日期串台痛点，采用文档级元数据回填与双通道隔离重排，将目标公告 Recall@1 由 65.3% 提至 99.3%、精准证据段 Recall@1 提至 93.3%。',
+    highlights: [
+      '独立负责 FastAPI + NDJSON 流式检索工作台开发，实现五阶段执行轨迹实时回传、离线/在线多供应商路由与引用→完整原文字符偏移级高亮溯源',
+      '重构端到端确定性评测核验管线，修复大整数清洗失真并实现股数/金额/角色方向逐字段校验，补齐零 API Key 离线 pytest 回归测试'
+    ],
+    technologies: ['FastAPI', 'RAG', 'NDJSON', 'BM25 + RRF', 'Cross-Encoder', 'pytest'],
+    links: [
+      { type: 'github', url: 'https://github.com/Eastr5/FinRoleRAG' }
+    ],
+    status: '已开源'
+  },
+  {
     id: 'tcm-llm',
     title: 'TCM-LLM：老年认知与精神行为医患协同评估系统',
     subtitle: '主力开发 · 双端实时协同与多模态量表评估系统',
@@ -167,7 +185,7 @@ const projects = [
   {
     id: 'pigeon-eye',
     title: 'PigeonEye-AI：信鸽虹膜检测与血统检索系统',
-    subtitle: '项目负责人 · 半监督检测、度量学习与 Android 端侧部署',
+    subtitle: '独立完成 · 半监督检测、度量学习与 Android 端侧部署',
     venue: '综合实践',
     category: 'build',
     description: '面向信鸽虹膜图像的 1:1 血统比对与 1:N 品种检索系统，包含 Python 训练管线与离线实时运行的 Android 客户端，采用“全局轻量检测 + 中心聚焦按需特征提取”交互以降低移动端发热与掉帧。',
@@ -267,7 +285,7 @@ const projectGroups = [
     id: 'build',
     eyebrow: 'B · 工程',
     title: '开发与课程项目',
-    summary: '涵盖多模态协同评估系统、直播多模态 RAG、移动端 ONNX 实时视觉部署、教学 Agent 与文献检索系统。',
+    summary: '涵盖金融长文档可追溯 RAG、多模态协同评估系统、直播多模态 RAG、移动端 ONNX 实时视觉部署、教学 Agent 与文献检索系统。',
     projects: projects.filter((project) => project.category === 'build')
   }
 ];
@@ -339,6 +357,8 @@ const projectGroups = [
       <p>© 2026 闫家锋 · 中央财经大学信息学院</p>
       <p class="footer__links">
         <a href="https://github.com/jiafeng-yan" target="_blank" rel="noopener noreferrer" data-cursor-hover>GitHub</a>
+        <span>·</span>
+        <a href="https://scholar.google.com/citations?user=tbZ2F6wAAAAJ&hl=en&oi=ao" target="_blank" rel="noopener noreferrer" data-cursor-hover>Google Scholar</a>
         <span>·</span>
         <a href="mailto:yan.jiafeng@email.cufe.edu.cn" data-cursor-hover>Email</a>
         <span>·</span>
