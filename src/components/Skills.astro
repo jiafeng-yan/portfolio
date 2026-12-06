@@ -59,6 +59,13 @@ const projectCatalog: Record<string, ProjectSummary> = {
     shortTitle: '氢能产业终端促进企业低碳转型',
     status: '省级二等奖'
   },
+  finrolerag: {
+    id: 'finrolerag',
+    groupId: 'build',
+    groupLabel: '工程',
+    shortTitle: 'FinRoleRAG：金融长文档可追溯 RAG',
+    status: '合作开源'
+  },
   'tcm-llm': {
     id: 'tcm-llm',
     groupId: 'build',
@@ -104,7 +111,7 @@ const projectCatalog: Record<string, ProjectSummary> = {
 };
 
 const skillProjectMap: Record<string, string[]> = {
-  Python: ['two-in-one', 'rs-opsd', 'grasp', 'pigeon-eye', 'tcm-llm', 'fe-teacher', 'gnn-anomaly'],
+  Python: ['two-in-one', 'rs-opsd', 'grasp', 'finrolerag', 'pigeon-eye', 'tcm-llm', 'fe-teacher', 'gnn-anomaly'],
   R: ['hydrogen-economy'],
   MATLAB: ['dcdb'],
   Lingo: ['hydrogen-economy'],
@@ -113,9 +120,9 @@ const skillProjectMap: Record<string, string[]> = {
   多模态微调: ['mdaif', 'rs-opsd', 'grasp', 'search-engine'],
   自蒸馏与强化学习: ['rs-opsd', 'grasp'],
   图神经网络: ['gnn-anomaly'],
-  信息检索: ['search-engine', 'livestream-rag', 'fe-teacher', 'pigeon-eye'],
+  信息检索: ['finrolerag', 'search-engine', 'livestream-rag', 'fe-teacher', 'pigeon-eye'],
   PyTorch: ['two-in-one', 'dehazing-fusion', 'mdaif', 'rs-opsd', 'grasp', 'dcdb', 'pigeon-eye', 'gnn-anomaly'],
-  FastAPI: ['tcm-llm', 'fe-teacher'],
+  FastAPI: ['finrolerag', 'tcm-llm', 'fe-teacher'],
   React: ['tcm-llm', 'fe-teacher', 'search-engine'],
   DeepSpeed: ['grasp'],
   verl: ['rs-opsd'],
@@ -128,8 +135,9 @@ const skillProjectMap: Record<string, string[]> = {
   Grobid: ['search-engine'],
   'ONNX Runtime': ['pigeon-eye'],
   Flask: ['search-engine'],
-  RAG: ['livestream-rag', 'fe-teacher'],
-  SAM2: ['grasp']
+  RAG: ['finrolerag', 'livestream-rag', 'fe-teacher'],
+  SAM2: ['grasp'],
+  pytest: ['finrolerag']
 };
 
 const skills = [
@@ -143,7 +151,7 @@ const skills = [
   },
   {
     category: '框架与工具',
-    items: ['PyTorch', 'DeepSpeed', 'verl', 'FastAPI', 'React', 'Docker', 'Git', 'Conda', 'VSCode']
+    items: ['PyTorch', 'DeepSpeed', 'verl', 'FastAPI', 'React', 'Docker', 'Git', 'pytest', 'Conda', 'VSCode']
   },
   {
     category: '系统与模块',
