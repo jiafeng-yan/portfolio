@@ -17,6 +17,13 @@ const projectCatalog: Record<string, ProjectSummary> = {
     shortTitle: 'Two in One：雨天红外-可见光融合',
     status: 'IEEE/CAA JAS 录用'
   },
+  'dehazing-fusion': {
+    id: 'dehazing-fusion',
+    groupId: 'research',
+    groupLabel: '科研',
+    shortTitle: 'Dehazing in Fusion：协同去雾融合',
+    status: 'TIP 在投'
+  },
   mdaif: {
     id: 'mdaif',
     groupId: 'research',
@@ -37,6 +44,13 @@ const projectCatalog: Record<string, ProjectSummary> = {
     groupLabel: '科研',
     shortTitle: 'GRASP：遥感推理分割策略学习',
     status: 'ISPRS JPRS 已发表'
+  },
+  dcdb: {
+    id: 'dcdb',
+    groupId: 'research',
+    groupLabel: '科研',
+    shortTitle: 'DCDB：动态条件双扩散桥',
+    status: 'arXiv 预印本'
   },
   'hydrogen-economy': {
     id: 'hydrogen-economy',
@@ -99,14 +113,15 @@ const projectCatalog: Record<string, ProjectSummary> = {
 const skillProjectMap: Record<string, string[]> = {
   Python: ['two-in-one', 'rs-opsd', 'grasp', 'finrolerag', 'pigeon-eye', 'tcm-llm', 'fe-teacher', 'gnn-anomaly'],
   R: ['hydrogen-economy'],
+  MATLAB: ['dcdb'],
   Lingo: ['hydrogen-economy'],
-  计算机视觉: ['two-in-one', 'mdaif', 'rs-opsd', 'grasp', 'pigeon-eye'],
-  图像融合: ['two-in-one', 'mdaif'],
+  计算机视觉: ['two-in-one', 'dehazing-fusion', 'mdaif', 'rs-opsd', 'grasp', 'dcdb', 'pigeon-eye'],
+  图像融合: ['two-in-one', 'dehazing-fusion', 'mdaif', 'dcdb'],
   多模态微调: ['mdaif', 'rs-opsd', 'grasp', 'search-engine'],
   自蒸馏与强化学习: ['rs-opsd', 'grasp'],
   图神经网络: ['gnn-anomaly'],
   信息检索: ['finrolerag', 'search-engine', 'livestream-rag', 'fe-teacher', 'pigeon-eye'],
-  PyTorch: ['two-in-one', 'mdaif', 'rs-opsd', 'grasp', 'pigeon-eye', 'gnn-anomaly'],
+  PyTorch: ['two-in-one', 'dehazing-fusion', 'mdaif', 'rs-opsd', 'grasp', 'dcdb', 'pigeon-eye', 'gnn-anomaly'],
   FastAPI: ['finrolerag', 'tcm-llm', 'fe-teacher'],
   React: ['tcm-llm', 'fe-teacher', 'search-engine'],
   DeepSpeed: ['grasp'],
