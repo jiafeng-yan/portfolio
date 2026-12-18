@@ -24,16 +24,16 @@ const projects = [
     venue: '',
     period: '2026.07 — 2026.10',
     category: 'research',
-    description: '针对超高分辨率遥感 VQA（UHR VQA）中小目标证据易被缩放淹没的问题，参与设计特权在策略自蒸馏框架（CPVP + CAD）。训练期将局部高清视图作为特权信号内化至策略模型，实现推理期零搜索/零工具调用，三项 UHR 基准均分相对次优 +4.0 pp（推理提速约 27×）。',
+    description: '针对超高分辨率遥感 VQA（UHR VQA）中小目标证据易被缩放淹没的问题，采用特权在策略自蒸馏框架（CPVP + CAD）。训练期将局部高清视图作为特权信号内化至策略模型，实现推理期零搜索/零工具调用，三项 UHR 基准均分相对次优 +4.0 pp（推理提速约 27×）。',
     highlights: [
-      '基于 verl 搭建微调与朴素蒸馏对比基线及消融探针，定位常规方案在小目标视觉感知与教师噪声上的核心瓶颈并推进路线收敛',
-      '主导 XLRS-Bench 等超高分辨率遥感 VQA 基准的定量评测与错例归因分析'
+      '基于 verl 开展前置探索性实验与消融探针，定位常规方案在小目标视觉感知与教师噪声上的核心瓶颈并推动路线收敛',
+      '负责 XLRS-Bench 等超高分辨率遥感 VQA 基准的定量评测与错例归因分析'
     ],
     technologies: ['MLLM', 'verl', 'Remote Sensing VQA', 'Self-Distillation', 'On-Policy RL'],
     links: [
       { type: 'arxiv', url: 'https://arxiv.org/abs/2609.38072' }
     ],
-    status: 'ICLR 在投'
+    status: 'ICLR 2027 · AI 顶会'
   },
   {
     id: 'mdaif',
@@ -77,8 +77,8 @@ const projects = [
     category: 'research',
     description: '采用多模态大模型生成边界框与点级弱提示、驱动冻结分割模型输出精细掩码的级联范式，并结合强化学习策略优化，降低遥感推理分割对像素级标注的依赖并提升域外（OOD）泛化。',
     highlights: [
-      '主导 GRASP 级联模型框架搭建、核心代码实现及基于 DeepSpeed 的强化学习训练实验',
-      '独立构建 GRASP-1k OOD 评测基准自动化数据管线（Gemini API + SAM2），OOD gIoU 相对 SOTA 提升 54%'
+      '负责 GRASP 级联训练 pipeline 的核心代码实现与 DeepSpeed 训练适配',
+      '参与构建 GRASP-1k OOD 评测基准自动化数据管线（BRISQUE + Gemini API + SAM2），OOD gIoU 相对 SOTA 提升 54%'
     ],
     technologies: ['MLLM', 'DeepSpeed', 'Remote Sensing', 'RL', 'SAM2', 'Gemini API'],
     links: [
@@ -135,14 +135,14 @@ const projects = [
   {
     id: 'finrolerag',
     title: 'FinRoleRAG：金融长文档双通道可追溯 RAG 与评测系统',
-    subtitle: '后端与核验开发 · 金融公告与多方合同可追溯检索工作台',
+    subtitle: '核验与工作台开发 · 金融公告与多方合同可追溯检索工作台',
     venue: '合作开源',
     period: '2026.11 — 2026.12',
     category: 'build',
     description: '面向 A 股长公告（400 份 / 1,198 切块）与多方金融合同跨段指代丢失、主体/日期串台痛点，采用文档级元数据回填与双通道隔离重排，将目标公告 Recall@1 由 65.3% 提至 99.3%、精准证据段 Recall@1 提至 93.3%。',
     highlights: [
-      '独立负责 FastAPI + NDJSON 流式检索工作台开发，实现五阶段执行轨迹实时回传、离线/在线多供应商路由与引用→完整原文字符偏移级高亮溯源',
-      '重构端到端确定性评测核验管线，修复大整数清洗失真并实现股数/金额/角色方向逐字段校验，补齐零 API Key 离线 pytest 回归测试'
+      '负责检索与多轮追问工作流优化（五阶段执行轨迹回传、离线/在线多供应商路由），并基于 FastAPI + NDJSON 完成工作台用户界面开发适配与引用→完整原文字符偏移级高亮溯源',
+      '重构端到端确定性数值核验管线，修复大整数清洗失真并实现股数/金额/角色方向逐字段校验，补齐零 API Key 离线 pytest 回归测试'
     ],
     technologies: ['FastAPI', 'RAG', 'NDJSON', 'BM25 + RRF', 'Cross-Encoder', 'pytest'],
     links: [
@@ -190,7 +190,7 @@ const projects = [
     category: 'build',
     description: '面向信鸽虹膜图像的 1:1 血统比对与 1:N 品种检索系统，包含 Python 训练管线与离线实时运行的 Android 客户端，采用“全局轻量检测 + 中心聚焦按需特征提取”交互以降低移动端发热与掉帧。',
     highlights: [
-      '结合半监督伪标签与 Label Studio 人机回环完成 2 万+ 样本清洗及 YOLOv8n 检测训练（检测准确率 97%），并用 ResNet18 + Triplet Loss 提取 128 维虹膜特征',
+      '以半监督伪标签筛选结合 Label Studio 人工复核（HITL）形成数据飞轮，滚动沉淀 2 万+ 样本训练 YOLOv8n（检测准确率 97%），并用 ResNet18 + Triplet Loss 提取 128 维虹膜特征',
       '针对 Android 15（16KB 页大小）兼容性将推理迁移至 ONNX Runtime 量化部署，基于 CameraX 实现端侧虹膜定位约 80ms、本地库比对 0.8s 内离线实时比对'
     ],
     technologies: ['YOLOv8', 'ResNet', 'Metric Learning', 'ONNX Runtime', 'Android'],
@@ -262,6 +262,13 @@ const acceptedPapers = [
     role: '学生二作',
     title: 'MdaIF: Robust One-Stop Multi-Degradation Image Fusion with Language-Driven Semantics',
     url: 'https://arxiv.org/abs/2511.12525',
+    linkLabel: 'arXiv'
+  },
+  {
+    venue: 'ICLR 2027 · AI 顶会',
+    role: '第三作者',
+    title: 'RS-OPSD: Reliable Privileged On-Policy-Self-Distillation for Ultra-High-Resolution Remote Sensing VQA',
+    url: 'https://arxiv.org/abs/2609.38072',
     linkLabel: 'arXiv'
   },
   {
