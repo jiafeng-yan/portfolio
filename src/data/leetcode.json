@@ -3,11 +3,11 @@
   "solvedCount": 2537,
   "totalQuestions": 3500,
   "easySolved": 756,
-  "easyTotal": 1100,
+  "easyTotal": 1101,
   "mediumSolved": 1372,
-  "mediumTotal": 2360,
+  "mediumTotal": 2362,
   "hardSolved": 409,
-  "hardTotal": 1071,
+  "hardTotal": 1072,
   "ranking": 0,
   "contributionPoints": 0,
   "totalActiveDays": 1224,
@@ -1269,7 +1269,7 @@
     "1797552000": 2,
     "1797638400": 1
   },
-  "scrapedAt": "2026-12-19T09:59:04.304Z",
+  "scrapedAt": "2026-12-19T19:44:25.500Z",
   "medals": [
     {
       "slug": "200-days-badge-2026",
