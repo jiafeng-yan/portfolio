@@ -151,6 +151,24 @@ const projects = [
     status: '已开源'
   },
   {
+    id: 'fin-archi-skill',
+    title: 'Fin-Archi-Skill：金融系统架构设计与评审 Agent Skill',
+    subtitle: '独立完成 · TOGAF 四域与 ArchiMate 3.2 金融架构建模与评审工具链',
+    venue: '个人开源',
+    period: '2026.09 — 2026.11',
+    category: 'build',
+    description: '围绕 TOGAF 四域（业务/数据/应用/技术与决策门禁）与 ArchiMate 3.2 规范设计的双语金融系统架构 Agent Skill，覆盖支付对账、保险理赔与绿碳智贷场景，内置 14 张中英双语评审卡并索引 JR/T 0197-2020 / GB/T 36073-2025 标准版本。',
+    highlights: [
+      '独立设计规范 JSON IR 与 7 个零第三方依赖 Python 标准库离线工具，支持多端 Agent 辅助生成并校验原生 Archi（.archimate）架构模型（内嵌 ArchiMate 3.2 关系矩阵与 Liang-Barsky 几何走线碰撞审计）',
+      '实现规范 IR 到 OpenAPI 3.0.3 JSON / SQLite DDL 草案输出及修订版与接口契约字段级漂移检测，通过 Python 3.9/3.12 共 348 次离线命令验收并发布 MIT v1.0.0'
+    ],
+    technologies: ['Agent Skill', 'TOGAF', 'ArchiMate 3.2', 'OpenAPI', 'Python', 'SQLite'],
+    links: [
+      { type: 'github', url: 'https://github.com/jiafeng-yan/fin-archi-skill' }
+    ],
+    status: 'v1.0.0 已开源'
+  },
+  {
     id: 'tcm-llm',
     title: 'TCM-LLM：老年认知与精神行为医患协同评估系统',
     subtitle: '主力开发 · 双端实时协同与多模态量表评估系统',
@@ -292,7 +310,7 @@ const projectGroups = [
     id: 'build',
     eyebrow: 'B · 工程',
     title: '开发与课程项目',
-    summary: '涵盖金融长文档可追溯 RAG、多模态协同评估系统、直播多模态 RAG、移动端 ONNX 实时视觉部署、教学 Agent 与文献检索系统。',
+    summary: '涵盖金融长文档可追溯 RAG、金融架构设计评审 Agent Skill、多模态协同评估系统、直播多模态 RAG、移动端 ONNX 实时视觉部署、教学 Agent 与文献检索系统。',
     projects: projects.filter((project) => project.category === 'build')
   }
 ];

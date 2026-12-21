@@ -66,6 +66,13 @@ const projectCatalog: Record<string, ProjectSummary> = {
     shortTitle: 'FinRoleRAG：金融长文档可追溯 RAG',
     status: '合作开源'
   },
+  'fin-archi-skill': {
+    id: 'fin-archi-skill',
+    groupId: 'build',
+    groupLabel: '工程',
+    shortTitle: 'Fin-Archi-Skill：金融架构 Agent Skill',
+    status: 'v1.0.0 已开源'
+  },
   'tcm-llm': {
     id: 'tcm-llm',
     groupId: 'build',
@@ -111,7 +118,7 @@ const projectCatalog: Record<string, ProjectSummary> = {
 };
 
 const skillProjectMap: Record<string, string[]> = {
-  Python: ['two-in-one', 'rs-opsd', 'grasp', 'finrolerag', 'pigeon-eye', 'tcm-llm', 'fe-teacher', 'gnn-anomaly'],
+  Python: ['two-in-one', 'rs-opsd', 'grasp', 'finrolerag', 'fin-archi-skill', 'pigeon-eye', 'tcm-llm', 'fe-teacher', 'gnn-anomaly'],
   R: ['hydrogen-economy'],
   MATLAB: ['dcdb'],
   Lingo: ['hydrogen-economy'],
@@ -137,7 +144,8 @@ const skillProjectMap: Record<string, string[]> = {
   Flask: ['search-engine'],
   RAG: ['finrolerag', 'livestream-rag', 'fe-teacher'],
   SAM2: ['grasp'],
-  pytest: ['finrolerag']
+  pytest: ['finrolerag'],
+  'Agent Skill': ['fin-archi-skill']
 };
 
 const skills = [
@@ -155,7 +163,7 @@ const skills = [
   },
   {
     category: '系统与模块',
-    items: ['LangChain', 'RAG', 'ChromaDB', 'PostgreSQL', 'Redis', 'ONNX Runtime', 'Lucene', 'Grobid', 'Flask', 'SAM2']
+    items: ['LangChain', 'RAG', 'Agent Skill', 'ChromaDB', 'PostgreSQL', 'Redis', 'ONNX Runtime', 'Lucene', 'Grobid', 'Flask', 'SAM2']
   }
 ];
 ---
