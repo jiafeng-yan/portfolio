@@ -1,32 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ScrollGutters } from './ScrollGutters';
 import { ProjectCard } from './ProjectCard';
+import type { ProjectGroup } from '../data/portfolio';
 import { soundManager } from '../utils/sound';
-
-interface ProjectLink {
-  type: 'github' | 'arxiv' | 'paper' | 'demo';
-  url: string;
-}
-
-interface Project {
-  id: string;
-  title: string;
-  subtitle: string;
-  venue: string;
-  period?: string;
-  description: string;
-  technologies: string[];
-  highlights?: string[];
-  links?: ProjectLink[];
-  status?: string;
-}
-
-interface ProjectGroup {
-  id: string;
-  eyebrow: string;
-  title: string;
-  summary: string;
-  projects: Project[];
-}
 
 interface Props {
   groups: ProjectGroup[];
@@ -69,6 +45,10 @@ function highlightTargetCard(projectId: string) {
 
   const cardEl = document.querySelector<HTMLElement>(`.project-card[data-project-id="${projectId}"]`);
   if (!cardEl) return;
+
+  if (document.activeElement?.matches(':focus-visible')) {
+    cardEl.focus({ preventScroll: true });
+  }
 
   // 触发重排以确保重复定位同一张卡片时也能重播脉冲动画
   cardEl.classList.remove('is-targeted');
@@ -482,8 +462,6 @@ function ProjectDeckPanel({
         )}
       </header>
 
-      <p className="project-showcase__summary">{group.summary}</p>
-
       {total > 1 && (
         <div
           id={`${group.id}-drawer`}
@@ -503,7 +481,7 @@ function ProjectDeckPanel({
                       onClick={() => jumpToCard(index)}
                     >
                       <span className="project-deck__drawer-num">{formatIndex(index + 1)}</span>
-                      <span className="project-deck__drawer-title">{project.title}</span>
+                      <span className="project-deck__drawer-title">{project.shortTitle}</span>
                       {project.status && (
                         <span className="project-deck__drawer-status">{project.status}</span>
                       )}
@@ -593,7 +571,7 @@ function ProjectDeckPanel({
               aria-hidden={isMobileDeck ? index !== activeIndex : undefined}
               style={slotStyle}
             >
-              <ProjectCard project={project} />
+              <ProjectCard project={project} compact={isMobileDeck} />
             </div>
           );
         })}
@@ -675,7 +653,6 @@ function ProjectDeckPanel({
   );
 }
 
-const GUTTER_ARROW_INDICES = [0, 1, 2, 3, 4, 5];
 const GUTTER_HINT_DURATION_MS = 1400;
 const GUTTER_SCROLL_FADE_MS = 1000;
 
@@ -1016,51 +993,19 @@ export function ProjectShowcase({ groups }: Props) {
     };
   }, []);
 
-  const gutterStateClass = `is-${gutterHint.direction}${gutterHint.visible ? ' is-visible' : ''}`;
-
   return (
     <div ref={showcaseRef} className="project-showcase">
       {groups.map((group) => (
         <ProjectDeckPanel key={group.id} group={group} isMobileDeck={isMobileDeck} />
       ))}
 
-      {(['left', 'right'] as const).map((side) => (
-        <div
-          key={side}
-          className={`project-showcase__gutter project-showcase__gutter--${side} ${gutterStateClass}`}
-          aria-hidden="true"
-        >
-          <span className="project-showcase__gutter-label">移至外侧滚动</span>
-          <div className="project-showcase__gutter-arrows">
-            {GUTTER_ARROW_INDICES.map((index) => (
-              <svg
-                key={index}
-                width="18"
-                height="10"
-                viewBox="0 0 18 10"
-                fill="none"
-                className="project-showcase__gutter-arrow"
-                style={{ '--arrow-idx': index } as React.CSSProperties}
-              >
-                <path
-                  d="M2.5 2L9 8L15.5 2"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            ))}
-          </div>
-        </div>
-      ))}
+      <ScrollGutters direction={gutterHint.visible ? gutterHint.direction : undefined} />
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .project-showcase {
           position: relative;
           display: flex;
           --showcase-gap: clamp(1.25rem, 2vw, var(--space-lg));
-          --gutter-space: max(var(--page-gutter), calc((100vw - var(--max-width)) / 2));
           gap: var(--showcase-gap);
           align-items: stretch;
           min-width: 0;
@@ -1088,42 +1033,44 @@ export function ProjectShowcase({ groups }: Props) {
           overflow: hidden;
         }
 
-        /* 从技能标签直达时优先锁定目标栏焦点，避免页面上滚后静态指针误触邻栏导致目标栏被挤压变暗 */
-        .project-showcase[data-target-group='research'] .project-showcase__panel[data-group-id='research'],
-        .project-showcase[data-target-group='build'] .project-showcase__panel[data-group-id='build'] {
-          flex-basis: calc((100% - var(--showcase-gap)) * 0.62);
-          background: rgba(255, 255, 255, 0.86);
-          border-color: rgba(26, 26, 26, 0.32);
-          transform: translateY(-4px);
-          opacity: 1;
-        }
-
-        .project-showcase[data-target-group='research'] .project-showcase__panel[data-group-id='build'],
-        .project-showcase[data-target-group='build'] .project-showcase__panel[data-group-id='research'] {
-          flex-basis: calc((100% - var(--showcase-gap)) * 0.38);
-          opacity: 0.72;
-          transform: translateY(3px);
-        }
-
-        /* Modern browsers with :has() support */
-        @supports selector(:has(*)) {
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:hover) .project-showcase__panel:first-child,
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:focus-within) .project-showcase__panel:first-child,
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):hover) .project-showcase__panel:nth-child(2),
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):focus-within) .project-showcase__panel:nth-child(2) {
+        @media (min-width: 901px) {
+          /* 从技能标签直达时优先锁定目标栏焦点，避免页面上滚后静态指针误触邻栏导致目标栏被挤压变暗 */
+          .project-showcase[data-target-group='research'] .project-showcase__panel[data-group-id='research'],
+          .project-showcase[data-target-group='build'] .project-showcase__panel[data-group-id='build'] {
             flex-basis: calc((100% - var(--showcase-gap)) * 0.62);
             background: rgba(255, 255, 255, 0.86);
             border-color: rgba(26, 26, 26, 0.32);
             transform: translateY(-4px);
+            opacity: 1;
           }
 
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:hover) .project-showcase__panel:nth-child(2),
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:focus-within) .project-showcase__panel:nth-child(2),
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):hover) .project-showcase__panel:first-child,
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):focus-within) .project-showcase__panel:first-child {
+          .project-showcase[data-target-group='research'] .project-showcase__panel[data-group-id='build'],
+          .project-showcase[data-target-group='build'] .project-showcase__panel[data-group-id='research'] {
             flex-basis: calc((100% - var(--showcase-gap)) * 0.38);
             opacity: 0.72;
             transform: translateY(3px);
+          }
+
+          /* Modern browsers with :has() support */
+          @supports selector(:has(*)) {
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:hover) .project-showcase__panel:first-child,
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:focus-within) .project-showcase__panel:first-child,
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):hover) .project-showcase__panel:nth-child(2),
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):focus-within) .project-showcase__panel:nth-child(2) {
+              flex-basis: calc((100% - var(--showcase-gap)) * 0.62);
+              background: rgba(255, 255, 255, 0.86);
+              border-color: rgba(26, 26, 26, 0.32);
+              transform: translateY(-4px);
+            }
+
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:hover) .project-showcase__panel:nth-child(2),
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:focus-within) .project-showcase__panel:nth-child(2),
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):hover) .project-showcase__panel:first-child,
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):focus-within) .project-showcase__panel:first-child {
+              flex-basis: calc((100% - var(--showcase-gap)) * 0.38);
+              opacity: 0.72;
+              transform: translateY(3px);
+            }
           }
         }
 
@@ -1173,15 +1120,6 @@ export function ProjectShowcase({ groups }: Props) {
           display: contents;
         }
 
-        .project-showcase__summary {
-          color: var(--color-text-muted);
-          font-size: 0.92rem;
-          line-height: 1.85;
-          margin-bottom: var(--space-md);
-          max-width: 64rem;
-          text-wrap: pretty;
-        }
-
         .project-showcase__cards {
           display: grid;
           gap: var(--space-md);
@@ -1216,136 +1154,26 @@ export function ProjectShowcase({ groups }: Props) {
           border-radius: 999px;
         }
 
-        .project-showcase__panel:hover .project-showcase__cards,
-        .project-showcase__panel:focus-within .project-showcase__cards {
-          transform: translateY(-2px);
-        }
+        @media (min-width: 901px) {
+          .project-showcase__panel:hover .project-showcase__cards,
+          .project-showcase__panel:focus-within .project-showcase__cards {
+            transform: translateY(-2px);
+          }
 
-        .project-showcase[data-target-group='research'] .project-showcase__panel[data-group-id='build'] .project-showcase__cards,
-        .project-showcase[data-target-group='build'] .project-showcase__panel[data-group-id='research'] .project-showcase__cards {
-          opacity: 0.72;
-          transform: translateX(4px);
-        }
-
-        @supports selector(:has(*)) {
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:hover) .project-showcase__panel:nth-child(2) .project-showcase__cards,
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:focus-within) .project-showcase__panel:nth-child(2) .project-showcase__cards,
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):hover) .project-showcase__panel:first-child .project-showcase__cards,
-          .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):focus-within) .project-showcase__panel:first-child .project-showcase__cards {
+          .project-showcase[data-target-group='research'] .project-showcase__panel[data-group-id='build'] .project-showcase__cards,
+          .project-showcase[data-target-group='build'] .project-showcase__panel[data-group-id='research'] .project-showcase__cards {
             opacity: 0.72;
             transform: translateX(4px);
           }
-        }
 
-        .project-showcase__gutter {
-          position: absolute;
-          top: var(--gutter-y, 50%);
-          width: 32px;
-          padding: 0.65rem 0.35rem;
-          border-radius: 999px;
-          border: 1px solid rgba(156, 91, 56, 0.22);
-          background: rgba(248, 246, 243, 0.9);
-          backdrop-filter: blur(6px);
-          box-shadow: 0 10px 26px rgba(44, 40, 37, 0.08);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 0.5rem;
-          color: var(--color-primary-ink);
-          pointer-events: none;
-          user-select: none;
-          z-index: 40;
-          opacity: 0;
-          visibility: hidden;
-          transition:
-            opacity 240ms ease,
-            visibility 240ms ease,
-            transform 320ms var(--ease-out-expo);
-        }
-
-        .project-showcase__gutter--left {
-          left: calc(-0.5 * var(--gutter-space));
-          transform: translate(-50%, -46%) scale(0.96);
-        }
-
-        .project-showcase__gutter--right {
-          right: calc(-0.5 * var(--gutter-space));
-          transform: translate(50%, -46%) scale(0.96);
-        }
-
-        .project-showcase__gutter.is-up {
-          flex-direction: column-reverse;
-        }
-
-        .project-showcase__gutter.is-visible {
-          opacity: 1;
-          visibility: visible;
-        }
-
-        .project-showcase__gutter--left.is-visible {
-          transform: translate(-50%, -50%) scale(1);
-        }
-
-        .project-showcase__gutter--right.is-visible {
-          transform: translate(50%, -50%) scale(1);
-        }
-
-        .project-showcase__gutter-label {
-          writing-mode: vertical-rl;
-          font-family: var(--font-mono);
-          font-size: 0.66rem;
-          font-weight: 500;
-          letter-spacing: 0.14em;
-          line-height: 1;
-          color: var(--color-primary-ink);
-          white-space: nowrap;
-        }
-
-        .project-showcase__gutter-arrows {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 4px;
-        }
-
-        .project-showcase__gutter-arrow {
-          display: block;
-          opacity: 0.22;
-        }
-
-        .project-showcase__gutter.is-visible.is-down .project-showcase__gutter-arrow {
-          animation: gutterArrowDown 920ms ease-in-out infinite;
-          animation-delay: calc(var(--arrow-idx, 0) * 95ms);
-        }
-
-        .project-showcase__gutter.is-up .project-showcase__gutter-arrow {
-          transform: rotate(180deg);
-        }
-
-        .project-showcase__gutter.is-visible.is-up .project-showcase__gutter-arrow {
-          animation: gutterArrowUp 920ms ease-in-out infinite;
-          animation-delay: calc((5 - var(--arrow-idx, 0)) * 95ms);
-        }
-
-        @keyframes gutterArrowDown {
-          0%, 100% {
-            opacity: 0.18;
-            transform: translateY(-3px);
-          }
-          45% {
-            opacity: 1;
-            transform: translateY(3px);
-          }
-        }
-
-        @keyframes gutterArrowUp {
-          0%, 100% {
-            opacity: 0.18;
-            transform: translateY(3px) rotate(180deg);
-          }
-          45% {
-            opacity: 1;
-            transform: translateY(-3px) rotate(180deg);
+          @supports selector(:has(*)) {
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:hover) .project-showcase__panel:nth-child(2) .project-showcase__cards,
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:first-child:focus-within) .project-showcase__panel:nth-child(2) .project-showcase__cards,
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):hover) .project-showcase__panel:first-child .project-showcase__cards,
+            .project-showcase:not([data-target-group]):has(.project-showcase__panel:nth-child(2):focus-within) .project-showcase__panel:first-child .project-showcase__cards {
+              opacity: 0.72;
+              transform: translateX(4px);
+            }
           }
         }
 
@@ -1376,26 +1204,27 @@ export function ProjectShowcase({ groups }: Props) {
           }
         }
 
+        @media (min-width: 901px) and (max-width: 1199px) {
+          .project-showcase__panel {
+            padding: 1.25rem;
+          }
+
+          .project-showcase__header {
+            margin-bottom: 0.75rem;
+          }
+        }
+
         @media (max-width: 900px) {
           .project-showcase {
             display: grid;
             grid-template-columns: 1fr;
           }
 
-          .project-showcase__gutter {
+          .project-showcase .scroll-gutters {
             display: none;
           }
 
-          .project-showcase__panel,
-          .project-showcase[data-target-group] .project-showcase__panel,
-          .project-showcase:has(.project-showcase__panel:first-child:hover) .project-showcase__panel:first-child,
-          .project-showcase:has(.project-showcase__panel:first-child:hover) .project-showcase__panel:nth-child(2),
-          .project-showcase:has(.project-showcase__panel:nth-child(2):hover) .project-showcase__panel:first-child,
-          .project-showcase:has(.project-showcase__panel:nth-child(2):hover) .project-showcase__panel:nth-child(2),
-          .project-showcase:has(.project-showcase__panel:first-child:focus-within) .project-showcase__panel:first-child,
-          .project-showcase:has(.project-showcase__panel:first-child:focus-within) .project-showcase__panel:nth-child(2),
-          .project-showcase:has(.project-showcase__panel:nth-child(2):focus-within) .project-showcase__panel:first-child,
-          .project-showcase:has(.project-showcase__panel:nth-child(2):focus-within) .project-showcase__panel:nth-child(2) {
+          .project-showcase__panel {
             width: 100%;
             max-width: 100%;
             flex-basis: auto;
@@ -1405,22 +1234,8 @@ export function ProjectShowcase({ groups }: Props) {
             transform: none;
             background: rgba(255, 255, 255, 0.74);
             border-color: rgba(0, 0, 0, 0.12);
-          }
-
-          .project-showcase__panel {
             overflow: hidden;
             overflow: clip;
-          }
-
-          .project-showcase__panel:hover .project-showcase__cards,
-          .project-showcase__panel:focus-within .project-showcase__cards,
-          .project-showcase[data-target-group] .project-showcase__cards,
-          .project-showcase:has(.project-showcase__panel:first-child:hover) .project-showcase__panel:nth-child(2) .project-showcase__cards,
-          .project-showcase:has(.project-showcase__panel:first-child:focus-within) .project-showcase__panel:nth-child(2) .project-showcase__cards,
-          .project-showcase:has(.project-showcase__panel:nth-child(2):hover) .project-showcase__panel:first-child .project-showcase__cards,
-          .project-showcase:has(.project-showcase__panel:nth-child(2):focus-within) .project-showcase__panel:first-child .project-showcase__cards {
-            opacity: 1;
-            transform: none;
           }
 
           .project-showcase__count {
@@ -1541,7 +1356,8 @@ export function ProjectShowcase({ groups }: Props) {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
             gap: 0;
-            padding: 2px 0 22px;
+            padding: 0;
+            margin: 2px 0 22px;
             overflow: visible;
             position: relative;
             isolation: isolate;
@@ -1549,13 +1365,31 @@ export function ProjectShowcase({ groups }: Props) {
             user-select: none;
           }
 
-          .project-deck__slot {
+          :where(.project-showcase__cards.is-deck-active) .project-deck__slot {
             display: block;
             grid-area: 1 / 1;
             min-width: 0;
-            height: 100%;
             transform-origin: center bottom;
             transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+          }
+
+          /* 只有当前卡参与网格测高。垫卡贴合当前卡，离场动画保留原卡高度。 */
+          .project-deck__slot[aria-hidden='true'] {
+            position: absolute;
+            inset: 0;
+          }
+
+          .project-deck__slot[aria-hidden='true'].project-deck__slot--is-leaving {
+            bottom: auto;
+          }
+
+          .project-deck__slot[aria-hidden='true']:not(.project-deck__slot--is-leaving) .project-card {
+            height: 100%;
+            overflow: hidden;
+          }
+
+          .project-showcase__cards:not(.is-dragging) .project-deck__slot[aria-hidden='true']:not(.project-deck__slot--is-leaving) .project-card > * {
+            visibility: hidden;
           }
 
           /* 仅对可见叠卡开启 GPU 合成层；隐藏卡立即不可见且零过渡，防止快速连翻或循环时残影重影 */
@@ -1629,21 +1463,8 @@ export function ProjectShowcase({ groups }: Props) {
             animation: deckWrapPrev 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
           }
 
-          .project-showcase__panel .project-deck__slot .project-card {
-            height: 100%;
-            display: flex;
-            flex-direction: column;
+          .project-showcase__panel .project-card {
             user-select: text;
-          }
-
-          .project-showcase__panel .project-deck__slot .project-card__content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-          }
-
-          .project-showcase__panel .project-deck__slot .project-card__footer {
-            margin-top: auto;
           }
 
           /* 实体叠卡分层：每张垫卡用不透明暖纸色，杜绝底层文本透视重影 */
@@ -1853,6 +1674,25 @@ export function ProjectShowcase({ groups }: Props) {
           }
         }
 
+        @media (max-width: 359px) {
+          .project-showcase__panel {
+            padding: 0.75rem;
+          }
+
+          .project-showcase__header {
+            gap: var(--space-sm);
+            margin-bottom: 0.75rem;
+          }
+
+          .project-showcase__header h3 {
+            font-size: 1.1rem;
+          }
+
+          .project-deck__controls {
+            gap: var(--space-sm);
+          }
+        }
+
         @media (hover: none) {
           .project-showcase__panel .project-showcase__cards {
             opacity: 1;
@@ -1871,20 +1711,11 @@ export function ProjectShowcase({ groups }: Props) {
           .project-deck__slot--leave-prev,
           .project-deck__slot--wrap-next,
           .project-deck__slot--wrap-prev,
-          .project-deck__boundary.is-wrap,
-          .project-showcase__gutter-arrow {
+          .project-deck__boundary.is-wrap {
             animation: none;
           }
-
-          .project-showcase__gutter {
-            transition: none;
-          }
-
-          .project-showcase__gutter.is-visible .project-showcase__gutter-arrow {
-            opacity: 0.85;
-          }
         }
-      `}</style>
+      ` }} />
     </div>
   );
 }

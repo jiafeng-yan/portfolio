@@ -1,0 +1,126 @@
+.scroll-gutters {
+  --gutter-space: max(var(--page-gutter), calc((100vw - var(--max-width)) / 2));
+  position: absolute;
+  inset-inline: 0;
+  top: var(--gutter-y, 50%);
+  pointer-events: none;
+  z-index: 40;
+}
+
+.scroll-gutter {
+  position: absolute;
+  width: min(32px, var(--gutter-space));
+  padding: 0.65rem 0;
+  border-radius: 999px;
+  border: 1px solid rgba(156, 91, 56, 0.22);
+  background: rgba(248, 246, 243, 0.9);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 26px rgba(44, 40, 37, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-primary-ink);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 240ms ease,
+    visibility 240ms ease,
+    transform 320ms var(--ease-out-expo);
+}
+
+.scroll-gutter--left {
+  left: calc(-0.5 * var(--gutter-space));
+  transform: translate(-50%, -46%) scale(0.96);
+}
+
+.scroll-gutter--right {
+  right: calc(-0.5 * var(--gutter-space));
+  transform: translate(50%, -46%) scale(0.96);
+}
+
+.scroll-gutters[data-direction='up'] .scroll-gutter {
+  flex-direction: column-reverse;
+}
+
+.scroll-gutters[data-direction] .scroll-gutter {
+  opacity: 1;
+  visibility: visible;
+}
+
+.scroll-gutters[data-direction] .scroll-gutter--left {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.scroll-gutters[data-direction] .scroll-gutter--right {
+  transform: translate(50%, -50%) scale(1);
+}
+
+.scroll-gutter-label {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--color-primary-ink);
+  white-space: nowrap;
+}
+
+.scroll-gutter-arrows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.scroll-gutter-arrow {
+  display: block;
+  opacity: 0.22;
+}
+
+.scroll-gutters[data-direction='down'] .scroll-gutter-arrow {
+  animation: gutterArrowDown 920ms ease-in-out infinite;
+  animation-delay: calc(var(--arrow-idx, 0) * 95ms);
+}
+
+.scroll-gutters[data-direction='up'] .scroll-gutter-arrow {
+  transform: rotate(180deg);
+  animation: gutterArrowUp 920ms ease-in-out infinite;
+  animation-delay: calc((5 - var(--arrow-idx, 0)) * 95ms);
+}
+
+@keyframes gutterArrowDown {
+  0%, 100% {
+    opacity: 0.18;
+    transform: translateY(-3px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes gutterArrowUp {
+  0%, 100% {
+    opacity: 0.18;
+    transform: translateY(3px) rotate(180deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-3px) rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-gutter {
+    transition: none;
+  }
+
+  .scroll-gutters[data-direction] .scroll-gutter-arrow {
+    animation: none;
+    opacity: 0.85;
+  }
+}

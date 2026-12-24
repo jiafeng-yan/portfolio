@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { soundManager } from '../utils/sound';
 import './SoundToggle.css';
 
@@ -12,6 +13,7 @@ export function SoundToggle() {
   const [enabled, setEnabled] = useState(false);
   const [volume, setVolume] = useState(0.8);
   const [isDragging, setIsDragging] = useState(false);
+  const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
 
   const controlRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -19,6 +21,12 @@ export function SoundToggle() {
   useEffect(() => {
     setEnabled(soundManager.isEnabled());
     setVolume(soundManager.getVolume());
+
+    const mobile = window.matchMedia('(max-width: 768px)');
+    const syncSlot = () => setMenuSlot(mobile.matches ? document.getElementById('mobile-sound-slot') : null);
+    syncSlot();
+    mobile.addEventListener('change', syncSlot);
+    return () => mobile.removeEventListener('change', syncSlot);
   }, []);
 
   useEffect(() => {
@@ -48,7 +56,7 @@ export function SoundToggle() {
     return () => {
       controlEl.removeEventListener('wheel', handleWheel);
     };
-  }, []);
+  }, [menuSlot]);
 
   const applyVolume = (ratio: number) => {
     const next = soundManager.setVolume(ratio);
@@ -133,7 +141,7 @@ export function SoundToggle() {
   const isMuted = !enabled || effectiveVolume <= 0.005;
   const isLowVolume = !isMuted && effectiveVolume < 0.5;
 
-  return (
+  const control = (
     <div
       ref={controlRef}
       className={`sound-control${isDragging ? ' is-dragging' : ''}`}
@@ -199,4 +207,6 @@ export function SoundToggle() {
       </button>
     </div>
   );
+
+  return menuSlot ? createPortal(control, menuSlot) : control;
 }

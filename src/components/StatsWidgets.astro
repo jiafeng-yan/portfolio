@@ -5,6 +5,7 @@
 
 import leetcodeData from '../data/leetcode.json';
 import githubData from '../data/github.json';
+import { ScrollGutters } from './ScrollGutters';
 
 type Achievement = {
   slug: string;
@@ -244,12 +245,13 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
   <div class="stats-widgets__header">
     <span class="section-kicker">05 / 记录</span>
     <h2 id="stats-title">代码与刷题记录</h2>
-    <p>自动同步 GitHub 提交与 LeetCode 刷题数据。</p>
+    <p>自动同步 GitHub 贡献与 LeetCode 刷题数据。</p>
   </div>
 
   <div class="stats-widgets__grid">
     <!-- 第一行：GitHub 贡献（整行） -->
     <div class="stats-row stats-row--top">
+      <ScrollGutters />
       <!-- GitHub Contribution Chart -->
       <div class="stats-widget stats-widget--github">
         <div class="stats-widget__header">
@@ -270,7 +272,7 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
               <div class="github-stats__summary">
                 <div class="github-stats__summary-item">
                   <span class="github-stats__summary-value">{github.totalContributions.toLocaleString()}</span>
-                  <span class="github-stats__summary-label">总提交</span>
+                  <span class="github-stats__summary-label">总贡献</span>
                 </div>
                 <div class="github-stats__summary-item">
                   <span class="github-stats__summary-value">{github.activeDays}</span>
@@ -423,6 +425,7 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
 
     <!-- 第二行：LeetCode 单独一排 -->
     <div class="stats-row stats-row--bottom">
+      <ScrollGutters />
       <div class="stats-widget stats-widget--leetcode">
         <div class="stats-widget__header">
           <span class="stats-widget__icon leetcode-icon" aria-hidden="true">
@@ -928,10 +931,31 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
 
     window.addEventListener('resize', updateMonthLayout, { signal });
 
+    // 提示放在日历两侧的留白里，避开横向滚动容器的裁剪。
+    const row = scrollContainer.closest('.stats-row');
+    const gutters = row?.querySelector<HTMLElement>('.scroll-gutters');
+    let gutterTimer: number | undefined;
+    const hideGutters = () => {
+      window.clearTimeout(gutterTimer);
+      gutters?.removeAttribute('data-direction');
+    };
+    const showGutters = (direction: 'up' | 'down') => {
+      if (!row || !gutters) return;
+      const rect = scrollContainer.getBoundingClientRect();
+      const center = rect.top + rect.height / 2 - row.getBoundingClientRect().top;
+      gutters.style.setProperty('--gutter-y', `${center}px`);
+      gutters.dataset.direction = direction;
+      window.clearTimeout(gutterTimer);
+      gutterTimer = window.setTimeout(hideGutters, 1400);
+    };
+    signal.addEventListener('abort', hideGutters, { once: true });
+    scrollContainer.addEventListener('mouseleave', hideGutters, { signal });
+
     // 鼠标滚轮横向滑动
     // 指针在日历上时始终接管滚轮：到头后停在原地，不再把滚动交还给页面。
     // 否则连续滑动时会突然变成上下滚页，手感像是「滑飞了」。
     const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey) return;
       const maxScroll = scrollContainer.scrollWidth - scrollContainer.clientWidth;
       if (maxScroll <= 1) return;
 
@@ -949,7 +973,15 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
       event.preventDefault();
       // 阻止冒泡到 Lenis，否则页面会跟着一起滚
       event.stopPropagation();
-      scrollContainer.scrollLeft = Math.min(maxScroll, Math.max(0, scrollContainer.scrollLeft + delta));
+      const next = Math.min(maxScroll, Math.max(0, scrollContainer.scrollLeft + delta));
+      scrollContainer.scrollLeft = next;
+      if (delta < 0 && next <= 1) {
+        showGutters('up');
+      } else if (delta > 0 && next >= maxScroll - 1) {
+        showGutters('down');
+      } else if (gutters?.hasAttribute('data-direction')) {
+        hideGutters();
+      }
     };
     scrollContainer.addEventListener('wheel', handleWheel, { passive: false, signal });
 
@@ -1065,6 +1097,7 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
   }
 
   .stats-row {
+    position: relative;
     display: grid;
     gap: var(--space-lg);
   }

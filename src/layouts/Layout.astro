@@ -1,12 +1,19 @@
 ---
 import '../styles/global.css';
+import { PUBLICATION_INDEX, PUBLIC_CONTACTS } from '../data/portfolio';
 
 interface Props {
   title: string;
   description?: string;
 }
 
-const { title, description = '闫家锋 - 中央财经大学人工智能硕士研究生（推免），关注多模态大模型后训练、视觉感知、图像融合与智能体系统。ICLR 2027、AAAI 2026、IEEE/CAA JAS、ISPRS JPRS 论文作者。' } = Astro.props;
+const venueSummary = PUBLICATION_INDEX.map((paper) => paper.publication?.venueShort)
+  .filter(Boolean)
+  .join('、');
+const {
+  title,
+  description = `闫家锋 - 中央财经大学人工智能硕士在读（2028 届），关注多模态大模型后训练、视觉推理、图像融合与 AI 应用开发。${venueSummary} 论文作者。`
+} = Astro.props;
 const base = import.meta.env.BASE_URL;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -59,10 +66,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       ],
       "url": canonicalURL.href,
       "sameAs": [
-        "https://github.com/jiafeng-yan"
+        PUBLIC_CONTACTS.githubUrl,
+        PUBLIC_CONTACTS.scholarUrl
       ],
-      "email": "yan.jiafeng@email.cufe.edu.cn",
-      "telephone": "+86-13935252657"
+      "email": PUBLIC_CONTACTS.email
     })} />
   </head>
   <body>

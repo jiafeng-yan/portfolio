@@ -44,25 +44,25 @@ npm run preview   # 预览构建结果
 │   └── perf-probe.mjs             # FPS / 长任务 / 样式重算采样（可调 DPR 与 CPU 降速）
 ├── src/
 │   ├── components/
-│   │   ├── Hero.astro             # 首屏：主张 + 署名 + 01—05 空间索引
-│   │   ├── Navigation.astro       # 顶栏、锚点高亮、移动端全屏菜单
+│   │   ├── Hero.astro             # 首屏：姓名、学校、两段简介、公开入口与 01—05 空间索引
+│   │   ├── Navigation.astro       # 顶栏、锚点高亮、移动端全屏菜单与微信二维码弹窗
 │   │   ├── Profile.astro          # 01 关于
-│   │   ├── ProjectShowcase.tsx    # 02 项目：科研 / 工程双面板
-│   │   ├── ProjectCard.tsx        # 项目卡（含 arXiv / GitHub 入口）
-│   │   ├── Skills.astro           # 03 技能
+│   │   ├── ProjectShowcase.tsx    # 02 项目：桌面科研与工程双栏 / 移动端滑动卡堆
+│   │   ├── ProjectCard.tsx        # 项目卡（含 arXiv / GitHub / DOI 入口）
+│   │   ├── Skills.astro           # 03 技能（浮层关联项目跳转）
 │   │   ├── Experience.astro       # 04 经历 + 获奖「证明」浮层
-│   │   ├── StatsWidgets.astro     # 05 痕迹：GitHub / LeetCode
+│   │   ├── StatsWidgets.astro     # 05 记录：GitHub / LeetCode
 │   │   ├── FluidBackground.tsx    # Canvas 流体背景
-│   │   ├── CustomCursor.tsx       # 自绘光标（系统光标隐藏）
+│   │   ├── CustomCursor.tsx       # 自绘光标（宽屏鼠标环境成功初始化后才隐藏系统光标）
 │   │   ├── ScrollAnimations.tsx   # GSAP 入场与视差
 │   │   ├── SmoothScroll.tsx       # Lenis
 │   │   ├── ReadingProgress.tsx    # 顶部阅读进度
 │   │   ├── BackToTop.tsx          # 回到顶部
 │   │   ├── SoundToggle.tsx        # 音效开关（默认关闭）
 │   │   └── Toast.tsx / ToastManager.tsx
-│   ├── data/                      # 抓取快照，由 CI 自动回写
+│   ├── data/                      # portfolio.ts 单一数据源 + CI 自动回写的抓取快照
 │   ├── layouts/Layout.astro       # head、SEO、Schema.org
-│   ├── pages/index.astro          # 页面编排与 8 个项目的数据
+│   ├── pages/index.astro          # 页面编排、论文成果索引与页脚
 │   └── styles/global.css          # 设计 token 与全局样式
 ├── docs/OPTIMIZATION_SUGGESTIONS.md
 ├── PREFERENCE.md                  # 设计决策与迭代记录
@@ -75,12 +75,12 @@ npm run preview   # 预览构建结果
 
 | 区块 | 锚点 | 内容 |
 |---|---|---|
-| 入口 | — | 一句话主张、两段自述、署名、联系方式、01—05 索引 |
+| 入口 | — | 姓名、学校届别、两段简介、公开链接（GitHub / Scholar / Email）与 01—05 索引 |
 | 01 关于 | `#profile` | 自述 + 教育 / 排名 / 课程 / 联系四行信息 |
-| 02 项目 | `#projects` | 科研（5）与工程（3）双面板，卡片可点开论文 / 仓库 |
+| 02 项目 | `#projects` | 论文索引支持预览和展开明细。桌面端分科研与工程双栏，移动端用滑动卡堆，均可直接打开论文和仓库 |
 | 03 技能 | `#skills` | 四类工具与研究方向 |
 | 04 经历 | `#experience` | 竞赛荣誉（带证书浮层）与学生工作 / 实习 |
-| 05 痕迹 | `#stats` | GitHub 贡献、LeetCode 统计、徽章 |
+| 05 记录 | `#stats` | GitHub 贡献、LeetCode 统计、徽章 |
 
 区块标题统一为「编号 + 中文 kicker、一句标题、一句导语」左对齐；新增区块需要同时更新 `Navigation.astro` 的 `sections` 与 `Hero.astro` 的索引。
 
@@ -115,10 +115,11 @@ npm run preview   # 预览构建结果
 
 - **平滑滚动**：Lenis；锚点跳转用 `scroll-margin-top` 避让顶栏
 - **入场动画**：GSAP ScrollTrigger，元素默认可见，滚动进入时才播放。不要给 `section` 预设 `opacity: 0`，否则锚点直达或脚本异常时整段内容会消失
-- **项目面板**：桌面端固定高度 `clamp(560px, 70vh, 720px)`，悬停面板 62/38 展开、未激活面板淡化到 0.72；面板内滚轮代理到卡片列表，到顶 / 到底后交还页面。移动端（≤900px）改为堆叠、自然页面滚动
-- **日历**：GitHub / LeetCode 两张日历横向滚动，年份标签用 `position: sticky` 固定在左缘；鼠标悬停时纵向滚轮转为横向滚动，**到两端后停在原地**，不会突然变成上下滚页
-- **自定义光标**：`body { cursor: none }`，可交互元素由自绘圆点变形提示。这是刻意保留的设计
-- **音效**：默认关闭，开关在右下角，音量已压低
+- **项目面板**：桌面端（> 900px）固定高度 `clamp(560px, 70vh, 720px)`，悬停或跳转目标时 62/38 展开、未激活面板淡化到 0.72；面板内列表可滚时滚轮由面板接管，到顶 / 到底停在原地并提示「移至外侧滚动」，不会突然溢出滚页。移动端（≤ 900px）改为可循环滑动卡堆，支持左右拖拽 / 轻扫翻卡、方向键切换、目录抽屉选卡，以及从论文成果索引与技能浮层直达对应卡片
+- **移动端项目卡**根据当前项目调整高度，默认显示项目简介和外链，点「展开细节」可查看具体工作和技术标签。
+- **日历**将纵向滚轮转为横向滚动，年份标签固定在左缘。GitHub 和 LeetCode 日历到达边界时，与项目区共用「移至外侧滚动」提示。
+- **自定义光标**：仅在 `hover: hover`、`pointer: fine` 且宽度 `> 768px` 的桌面环境成功初始化后挂载 `html.has-custom-cursor` 并隐藏系统光标；窄窗口、触屏、页面隐藏、指针离开或组件卸载时自动恢复系统光标
+- **音效**默认关闭。桌面端开关位于右下角，手机端开关移入导航菜单。
 - **无键盘快捷键面板**：相关组件已移除
 
 ## 性能
@@ -188,7 +189,7 @@ npx puppeteer browsers install chrome
 
 ## 维护约定
 
-- 改文案 → `src/pages/index.astro`（项目数据）与对应区块组件
+- 改文案 / 项目 / 论文状态 / 联系入口 → `src/data/portfolio.ts`（单一数据源）与对应区块组件
 - 改配色 → 只动 `global.css` 的 token，不要在组件里写死颜色；新颜色必须满足 4.5:1
 - 新增区块 → 同步 `Navigation.astro` 与 `Hero.astro` 索引，并检查 `scroll-margin-top`
 - 不要引入深色变量，除非同时改 Canvas 背景层

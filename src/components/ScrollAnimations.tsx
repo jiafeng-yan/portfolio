@@ -27,36 +27,27 @@ export function ScrollAnimations() {
       });
 
       heroTl
-        .from('.hero__meta', {
+        .from('.hero__name', {
+          y: isMobile ? 16 : 24,
+          opacity: 0,
+          duration: 0.85,
+          ease: 'power3.out'
+        })
+        .from('.hero__affiliation', {
           y: 12,
           opacity: 0,
           duration: 0.55
-        })
-        .from('.hero__thesis', {
-          y: isMobile ? 18 : 26,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'power3.out'
-        }, '-=0.35')
+        }, '-=0.5')
         .from('.hero__bio', {
           y: 16,
           opacity: 0,
           duration: 0.7
-        }, '-=0.55')
-        .from('.hero__signature', {
-          y: 10,
-          opacity: 0,
-          duration: 0.5
         }, '-=0.45')
         .from('.hero__links', {
           y: 10,
           opacity: 0,
           duration: 0.5
         }, '-=0.35')
-        .from('.hero__status', {
-          opacity: 0,
-          duration: 0.4
-        }, '-=0.3')
         .from('.hero__index li', {
           y: 12,
           opacity: 0,

@@ -3,9 +3,13 @@ import gsap from 'gsap';
 
 type CursorState = 'default' | 'hover' | 'click' | 'text' | 'link' | 'drag' | 'grab' | 'magnetic';
 
+const DESKTOP_CURSOR_QUERY = '(hover: hover) and (pointer: fine) and (min-width: 769px)';
+const CURSOR_CLASS = 'has-custom-cursor';
+
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const cursorInnerRef = useRef<HTMLDivElement>(null);
+  const [isEnabled, setIsEnabled] = useState(false);
   const [cursorState, setCursorState] = useState<CursorState>('default');
   const lastMousePos = useRef({ x: -1000, y: -1000 });
   const isDragging = useRef(false);
@@ -13,18 +17,62 @@ export function CustomCursor() {
   const currentMagneticTarget = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const isMobile = window.innerWidth < 768 || window.matchMedia('(hover: none)').matches;
-    if (isMobile) return;
+    const media = window.matchMedia(DESKTOP_CURSOR_QUERY);
+    const update = () => setIsEnabled(media.matches);
+    update();
+
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', update);
+      return () => {
+        media.removeEventListener('change', update);
+        document.documentElement.classList.remove(CURSOR_CLASS);
+      };
+    }
+
+    media.addListener(update);
+    return () => {
+      media.removeListener(update);
+      document.documentElement.classList.remove(CURSOR_CLASS);
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!isEnabled) {
+      root.classList.remove(CURSOR_CLASS);
+      return;
+    }
 
     const cursor = cursorRef.current;
     const cursorInner = cursorInnerRef.current;
-    if (!cursor || !cursorInner) return;
+    if (!cursor || !cursorInner) {
+      root.classList.remove(CURSOR_CLASS);
+      return;
+    }
+
+    const syncNativeCursor = (visible: boolean) => {
+      const canShowCustom =
+        visible &&
+        !document.hidden &&
+        cursor.isConnected &&
+        cursorInner.isConnected &&
+        window.getComputedStyle(cursor).display !== 'none' &&
+        window.getComputedStyle(cursorInner).display !== 'none';
+      root.classList.toggle(CURSOR_CLASS, canShowCustom);
+    };
+
+    const setCursorVisibility = (visible: boolean) => {
+      cursor.style.opacity = visible ? '1' : '0';
+      cursorInner.style.opacity = visible ? '1' : '0';
+      syncNativeCursor(visible);
+    };
 
     // Movement & Velocity deformation
     const moveCursor = (e: MouseEvent) => {
       const { clientX: x, clientY: y } = e;
 
       lastMousePos.current = { x, y };
+      setCursorVisibility(true);
 
       // Outer ring - silky spring follow
       gsap.to(cursor, {
@@ -263,20 +311,36 @@ export function CustomCursor() {
       });
     };
 
+    const handleRootLeave = () => {
+      setCursorVisibility(false);
+    };
+
+    const handleRootEnter = () => {
+      setCursorVisibility(true);
+    };
+
+    const handleVisibilityChange = () => {
+      setCursorVisibility(!document.hidden);
+    };
+
     window.addEventListener('mousemove', moveCursor, { passive: true });
     window.addEventListener('mousedown', handleMouseDown, { passive: true });
     window.addEventListener('mouseup', handleMouseUp, { passive: true });
     window.addEventListener('pointermove', handleDragMove, { passive: true });
     window.addEventListener('pointerup', handleDragEnd, { passive: true });
+    root.addEventListener('mouseleave', handleRootLeave);
+    root.addEventListener('mouseenter', handleRootEnter);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     // Add listeners to interactive elements
+    const attachedElements = new Set<Element>();
     const addHoverListeners = () => {
       const interactiveElements = document.querySelectorAll(
         'a, button, [data-cursor-hover], [data-magnetic], input, textarea, [contenteditable="true"], [data-draggable], .github-calendar__scroll-container, .leetcode-calendar__scroll-container'
       );
       interactiveElements.forEach((el) => {
-        el.removeEventListener('mouseenter', handleMouseEnter);
-        el.removeEventListener('mouseleave', handleMouseLeave);
+        if (attachedElements.has(el)) return;
+        attachedElements.add(el);
         el.addEventListener('mouseenter', handleMouseEnter, { passive: true });
         el.addEventListener('mouseleave', handleMouseLeave, { passive: true });
       });
@@ -286,15 +350,36 @@ export function CustomCursor() {
     const observer = new MutationObserver(addHoverListeners);
     observer.observe(document.body, { childList: true, subtree: true });
 
+    syncNativeCursor(true);
+
     return () => {
+      root.classList.remove(CURSOR_CLASS);
       window.removeEventListener('mousemove', moveCursor);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
       window.removeEventListener('pointermove', handleDragMove);
       window.removeEventListener('pointerup', handleDragEnd);
+      root.removeEventListener('mouseleave', handleRootLeave);
+      root.removeEventListener('mouseenter', handleRootEnter);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      attachedElements.forEach((el) => {
+        el.removeEventListener('mouseenter', handleMouseEnter);
+        el.removeEventListener('mouseleave', handleMouseLeave);
+      });
+      attachedElements.clear();
       observer.disconnect();
+      gsap.killTweensOf(cursor);
+      gsap.killTweensOf(cursorInner);
+      if (currentMagneticTarget.current) {
+        gsap.set(currentMagneticTarget.current, { x: 0, y: 0 });
+        currentMagneticTarget.current = null;
+      }
+      isDragging.current = false;
+      dragTarget.current = null;
     };
-  }, []);
+  }, [isEnabled]);
+
+  if (!isEnabled) return null;
 
   return (
     <>

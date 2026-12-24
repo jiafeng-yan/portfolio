@@ -1,26 +1,11 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import gsap from 'gsap';
-
-interface ProjectLink {
-  type: 'github' | 'arxiv' | 'paper' | 'demo';
-  url: string;
-}
-
-interface Project {
-  id: string;
-  title: string;
-  subtitle: string;
-  venue: string;
-  period?: string;
-  description: string;
-  technologies: string[];
-  highlights?: string[];
-  links?: ProjectLink[];
-  status?: string;
-}
+import './ProjectCard.css';
+import type { ProjectItem } from '../data/portfolio';
 
 interface Props {
-  project: Project;
+  project: ProjectItem;
+  compact: boolean;
 }
 
 const LinkIcons = {
@@ -53,7 +38,8 @@ const LinkLabels = {
   demo: 'Demo'
 };
 
-export function ProjectCard({ project }: Props) {
+export function ProjectCard({ project, compact }: Props) {
+  const [expanded, setExpanded] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
   const tiltTarget = useRef({ x: 0, y: 0 });
 
@@ -152,28 +138,14 @@ export function ProjectCard({ project }: Props) {
             <span className="project-card__status">{project.status}</span>
           )}
         </div>
-        <h4 className="project-card__title">{project.title}</h4>
+        <h4 className="project-card__title">{compact ? project.shortTitle : project.title}</h4>
         <p className="project-card__subtitle">{project.subtitle}</p>
       </div>
 
       <div className="project-card__content">
         <p className="project-card__description">{project.description}</p>
 
-        {project.highlights && project.highlights.length > 0 && (
-          <ul className="project-card__highlights">
-            {project.highlights.map((highlight) => (
-              <li key={highlight}>{highlight}</li>
-            ))}
-          </ul>
-        )}
-
         <div className="project-card__footer">
-          <ul className="project-card__tech">
-            {project.technologies.map((tech) => (
-              <li key={tech} className="project-card__tech-item">{tech}</li>
-            ))}
-          </ul>
-
           {project.links && project.links.length > 0 && (
             <div className="project-card__links">
               {project.links.map((link) => (
@@ -192,231 +164,37 @@ export function ProjectCard({ project }: Props) {
               ))}
             </div>
           )}
+          {compact && (
+            <button
+              type="button"
+              className="project-card__toggle"
+              aria-controls={`project-details-${project.id}`}
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? '收起细节' : '展开细节'}
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          )}
+        </div>
+
+        <div className="project-card__details" id={`project-details-${project.id}`} hidden={compact && !expanded}>
+          {project.highlights.length > 0 && (
+            <ul className="project-card__highlights">
+              {project.highlights.map((highlight) => (
+                <li key={highlight}>{highlight}</li>
+              ))}
+            </ul>
+          )}
+          <ul className="project-card__tech">
+            {project.technologies.map((tech) => (
+              <li key={tech} className="project-card__tech-item">{tech}</li>
+            ))}
+          </ul>
         </div>
       </div>
-
-      <style>{`
-        .project-card {
-          background: rgba(255, 255, 255, 0.85);
-          border: 1px solid var(--color-border);
-          border-radius: var(--border-radius-lg);
-          padding: 1.2rem 1.3rem;
-          transition:
-            background var(--duration-normal) var(--ease-out-expo),
-            border-color var(--duration-normal) var(--ease-out-expo);
-          outline: none;
-        }
-
-        .project-card:hover,
-        .project-card:focus-within,
-        .project-card:focus {
-          background: rgba(255, 255, 255, 0.98);
-          border-color: var(--color-border-strong);
-        }
-
-        .project-card:focus-visible {
-          outline: 2px solid var(--color-primary);
-          outline-offset: 3px;
-        }
-
-        .project-card__meta {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: var(--space-sm);
-          margin-bottom: var(--space-sm);
-        }
-
-        .project-card__venue {
-          font-size: 0.72rem;
-          text-transform: uppercase;
-          color: var(--color-primary-ink);
-          font-family: var(--font-mono);
-          font-weight: 500;
-          letter-spacing: 0.05em;
-        }
-
-        .project-card__status {
-          font-size: 0.68rem;
-          padding: 3px 10px;
-          background: rgba(122, 155, 184, 0.16);
-          color: var(--color-accent-cool-ink);
-          border-radius: 999px;
-          font-weight: 600;
-        }
-
-        .project-card__title {
-          font-size: clamp(1rem, 1.5vw, 1.2rem);
-          font-weight: 600;
-          line-height: 1.45;
-          margin-bottom: var(--space-xs);
-          color: var(--color-text);
-        }
-
-        .project-card__subtitle {
-          font-size: 0.86rem;
-          color: var(--color-text-muted);
-          line-height: 1.6;
-        }
-
-        .project-card__content {
-          opacity: 1;
-          max-height: 720px;
-          margin-top: var(--space-md);
-        }
-
-        .project-card__description {
-          color: var(--color-text-muted);
-          line-height: 1.75;
-          font-size: 0.92rem;
-          margin-bottom: var(--space-md);
-        }
-
-        .project-card__highlights {
-          display: grid;
-          gap: var(--space-xs);
-          margin: 0 0 var(--space-md);
-          padding-left: 1.15rem;
-          color: var(--color-text-muted);
-          font-size: 0.86rem;
-          line-height: 1.6;
-        }
-
-        .project-card__highlights li::marker {
-          color: var(--color-primary);
-        }
-
-        .project-card__footer {
-          display: flex;
-          flex-direction: column;
-          gap: var(--space-md);
-        }
-
-        .project-card__tech {
-          display: flex;
-          flex-wrap: wrap;
-          gap: var(--space-xs);
-          list-style: none;
-          padding: 0;
-          margin: 0;
-        }
-
-        .project-card__tech-item {
-          font-size: 0.72rem;
-          padding: 5px 10px;
-          background: rgba(44, 40, 37, 0.05);
-          border-radius: 6px;
-          font-family: var(--font-mono);
-          color: var(--color-text-muted);
-          font-weight: 500;
-          transition: background var(--duration-fast), transform var(--duration-fast);
-        }
-
-        .project-card:hover .project-card__tech-item {
-          background: rgba(44, 40, 37, 0.08);
-        }
-
-        .project-card__links {
-          display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: var(--space-sm);
-        }
-
-        /* 论文与代码入口：用填充色把「可以点开的东西」和灰色技术标签区分开 */
-        .project-card__link {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 6px 12px;
-          border: 1px solid transparent;
-          border-radius: 999px;
-          font-size: 0.78rem;
-          font-weight: 600;
-          letter-spacing: 0.01em;
-          color: #f8f6f3;
-          background: #5a5652;
-          transition:
-            background var(--duration-fast),
-            border-color var(--duration-fast),
-            transform var(--duration-fast),
-            box-shadow var(--duration-fast);
-        }
-
-        .project-card__link svg {
-          opacity: 0.92;
-        }
-
-        .project-card__link--github {
-          background: #2c2825;
-        }
-
-        .project-card__link--arxiv {
-          background: var(--color-primary-ink);
-        }
-
-        .project-card__link--paper {
-          background: #7a7672;
-        }
-
-        .project-card__link--demo {
-          background: var(--color-accent-cool-ink);
-        }
-
-        .project-card__link:hover,
-        .project-card__link:focus-visible {
-          transform: translateY(-1px);
-          box-shadow: 0 6px 16px rgba(44, 40, 37, 0.18);
-        }
-
-        .project-card__link--github:hover,
-        .project-card__link--github:focus-visible {
-          background: #171513;
-        }
-
-        .project-card__link--arxiv:hover,
-        .project-card__link--arxiv:focus-visible {
-          background: #8a4a29;
-        }
-
-        .project-card__link--paper:hover,
-        .project-card__link--paper:focus-visible {
-          background: #666059;
-        }
-
-        .project-card__link--demo:hover,
-        .project-card__link--demo:focus-visible {
-          background: #3f5f79;
-        }
-
-        @media (max-width: 640px) {
-          .project-card {
-            padding: 1.05rem 1.1rem;
-          }
-
-          .project-card__title {
-            font-size: 1rem;
-          }
-
-          .project-card__subtitle,
-          .project-card__description,
-          .project-card__highlights {
-            font-size: 0.84rem;
-          }
-        }
-
-        @media (hover: none) {
-          .project-card__content {
-            max-height: 720px !important;
-            opacity: 1 !important;
-            margin-top: var(--space-md);
-          }
-
-          .project-card:hover {
-            background: rgba(255, 255, 255, 0.85);
-          }
-        }
-      `}</style>
     </article>
   );
 }

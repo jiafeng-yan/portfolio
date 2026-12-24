@@ -188,26 +188,37 @@
   }
 }
 
-@media (max-width: 640px) {
-  .sound-control,
-  .sound-control:hover,
-  .sound-control:focus-within,
-  .sound-control.is-dragging {
-    bottom: calc(var(--space-md) + 56px);
-    right: var(--space-md);
-    width: 44px;
-    height: 44px;
-    box-shadow: none;
+@media (min-width: 769px) and (max-width: 900px) {
+  body:has(.hero:not(.is-offscreen)) .sound-control {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .sound-control {
+    display: none;
   }
 
-  .sound-toggle {
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    border-radius: 50%;
+  #mobile-sound-slot .sound-control {
+    display: flex;
+    position: static;
+    width: auto;
+    height: auto;
+    opacity: 1;
+  }
+
+  #mobile-sound-slot .sound-toggle {
+    width: auto;
+    height: 44px;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    font-size: 0.9rem;
   }
 
   .sound-toggle__copy {
-    display: none;
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
   }
 }

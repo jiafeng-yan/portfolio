@@ -1,5 +1,6 @@
 ---
 // src/components/Skills.astro
+import { PROJECTS_BY_ID } from '../data/portfolio';
 
 interface ProjectSummary {
   id: string;
@@ -9,113 +10,17 @@ interface ProjectSummary {
   status: string;
 }
 
-const projectCatalog: Record<string, ProjectSummary> = {
-  'two-in-one': {
-    id: 'two-in-one',
-    groupId: 'research',
-    groupLabel: '科研',
-    shortTitle: 'Two in One：雨天红外-可见光融合',
-    status: 'IEEE/CAA JAS 录用'
-  },
-  'dehazing-fusion': {
-    id: 'dehazing-fusion',
-    groupId: 'research',
-    groupLabel: '科研',
-    shortTitle: 'Dehazing in Fusion：协同去雾融合',
-    status: 'TIP 在投'
-  },
-  mdaif: {
-    id: 'mdaif',
-    groupId: 'research',
-    groupLabel: '科研',
-    shortTitle: 'MdaIF：语言语义驱动多退化融合',
-    status: 'AAAI 2026 录用'
-  },
-  'rs-opsd': {
-    id: 'rs-opsd',
-    groupId: 'research',
-    groupLabel: '科研',
-    shortTitle: 'RS-OPSD：遥感 VQA 特权自蒸馏',
-    status: 'ICLR 2027 录用'
-  },
-  grasp: {
-    id: 'grasp',
-    groupId: 'research',
-    groupLabel: '科研',
-    shortTitle: 'GRASP：遥感推理分割策略学习',
-    status: 'ISPRS JPRS 已发表'
-  },
-  dcdb: {
-    id: 'dcdb',
-    groupId: 'research',
-    groupLabel: '科研',
-    shortTitle: 'DCDB：动态条件双扩散桥',
-    status: 'arXiv 预印本'
-  },
-  'hydrogen-economy': {
-    id: 'hydrogen-economy',
-    groupId: 'research',
-    groupLabel: '科研',
-    shortTitle: '氢能产业终端促进企业低碳转型',
-    status: '省级二等奖'
-  },
-  finrolerag: {
-    id: 'finrolerag',
-    groupId: 'build',
-    groupLabel: '工程',
-    shortTitle: 'FinRoleRAG：金融长文档可追溯 RAG',
-    status: '合作开源'
-  },
-  'fin-archi-skill': {
-    id: 'fin-archi-skill',
-    groupId: 'build',
-    groupLabel: '工程',
-    shortTitle: 'Fin-Archi-Skill：金融架构 Agent Skill',
-    status: 'v1.0.0 已开源'
-  },
-  'tcm-llm': {
-    id: 'tcm-llm',
-    groupId: 'build',
-    groupLabel: '工程',
-    shortTitle: 'TCM-LLM：老年认知医患协同评估',
-    status: '校外合作'
-  },
-  'livestream-rag': {
-    id: 'livestream-rag',
-    groupId: 'build',
-    groupLabel: '工程',
-    shortTitle: 'LiveStreamRAG：直播多模态检索问答',
-    status: '已开源'
-  },
-  'pigeon-eye': {
-    id: 'pigeon-eye',
-    groupId: 'build',
-    groupLabel: '工程',
-    shortTitle: 'PigeonEye-AI：信鸽虹膜检测与检索',
-    status: '已开源'
-  },
-  'fe-teacher': {
-    id: 'fe-teacher',
-    groupId: 'build',
-    groupLabel: '工程',
-    shortTitle: 'FE-Teacher：金融经济教学智能体',
-    status: '已开源'
-  },
-  'search-engine': {
-    id: 'search-engine',
-    groupId: 'build',
-    groupLabel: '工程',
-    shortTitle: '本地文献检索系统',
-    status: '最高分项目'
-  },
-  'gnn-anomaly': {
-    id: 'gnn-anomaly',
-    groupId: 'build',
-    groupLabel: '工程',
-    shortTitle: '基于图神经网络的节点异常检测',
-    status: '数据挖掘课设'
-  }
-};
+function getProjectSummary(projectId: string): ProjectSummary | undefined {
+  const project = PROJECTS_BY_ID[projectId];
+  if (!project) return undefined;
+  return {
+    id: project.id,
+    groupId: project.category,
+    groupLabel: project.category === 'research' ? '科研' : '工程',
+    shortTitle: project.shortTitle,
+    status: project.status
+  };
+}
 
 const skillProjectMap: Record<string, string[]> = {
   Python: ['two-in-one', 'rs-opsd', 'grasp', 'finrolerag', 'fin-archi-skill', 'pigeon-eye', 'tcm-llm', 'fe-teacher', 'gnn-anomaly'],
@@ -185,8 +90,8 @@ const skills = [
         <ul class="skills__list">
           {items.map((item, itemIndex) => {
             const relatedProjects = (skillProjectMap[item] ?? [])
-              .map((projectId) => projectCatalog[projectId])
-              .filter(Boolean);
+              .map(getProjectSummary)
+              .filter((project): project is ProjectSummary => Boolean(project));
             const popoverId = `skill-popover-${catIndex}-${itemIndex}`;
 
             if (relatedProjects.length === 0) {

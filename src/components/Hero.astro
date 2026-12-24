@@ -1,36 +1,30 @@
 ---
 // src/components/Hero.astro
+import { PUBLIC_CONTACTS } from '../data/portfolio';
 ---
 
-<section class="hero" data-section="hero" aria-labelledby="hero-thesis">
+<section class="hero" data-section="hero" aria-labelledby="hero-title">
   <div class="hero__grid">
     <div class="hero__col">
-      <p class="hero__meta">
-        <span>中央财经大学</span>
-        <span class="hero__meta-sep">·</span>
-        <span>人工智能硕士在读（2028 届）</span>
-        <span class="hero__meta-sep">·</span>
-        <span>2026 — 至今</span>
-      </p>
-
-      <h1 class="hero__thesis" id="hero-thesis">
-        把看不清的地方，<br />
-        <span class="hero__thesis-accent">算清楚。</span>
+      <h1 class="hero__name" id="hero-title">
+        <span class="hero__name-zh">闫家锋</span>
+        <span class="hero__name-latin" lang="en">Jiafeng Yan</span>
       </h1>
 
-      <p class="hero__bio">
-        研究方向为多模态大模型后训练与视觉感知，涵盖遥感视觉问答与推理分割、恶劣天气下的图像恢复与多模态融合；工程上聚焦金融长文档可追溯 RAG、多模态智能体系统与移动端部署。
-      </p>
+      <p class="hero__affiliation">中央财经大学 · 人工智能硕士在读（2028 届）</p>
 
-      <div class="hero__signature">
-        <span class="hero__signature-rule" aria-hidden="true"></span>
-        <span class="hero__signature-name">闫家锋</span>
-        <span class="hero__signature-latin">Jiafeng Yan</span>
+      <div class="hero__bio">
+        <p>
+          我的研究兴趣包括多模态大模型后训练、视觉推理与图像融合。近期主要关注模型如何在超高分辨率图像中找到回答问题所需的细节。
+        </p>
+        <p>
+          研究之外，我也喜欢探索 AI 的实际应用，开发过一些围绕信息检索、智能体和端侧视觉的工具。
+        </p>
       </div>
 
-      <div class="hero__links" aria-label="联系方式">
+      <div class="hero__links" aria-label="公开主页与邮箱">
         <a
-          href="https://github.com/jiafeng-yan"
+          href={PUBLIC_CONTACTS.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="hero__link"
@@ -39,7 +33,7 @@
           GitHub
         </a>
         <a
-          href="https://scholar.google.com/citations?user=tbZ2F6wAAAAJ&hl=en&oi=ao"
+          href={PUBLIC_CONTACTS.scholarUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="hero__link"
@@ -47,20 +41,10 @@
         >
           Google Scholar
         </a>
-        <button class="hero__link" data-cursor-hover data-copy="yan.jiafeng@email.cufe.edu.cn">
+        <button type="button" class="hero__link" data-cursor-hover data-copy={PUBLIC_CONTACTS.email}>
           Email
         </button>
-        <button class="hero__link" data-cursor-hover data-wechat-btn>
-          微信
-        </button>
-        <a href="tel:+8613935252657" class="hero__link" data-cursor-hover>
-          电话
-        </a>
       </div>
-
-      <p class="hero__status">
-        最近 · ICLR 2027 / AAAI 2026 / IEEE/CAA JAS / ISPRS JPRS 录用发表 · IEEE TIP 在投
-      </p>
     </div>
 
     <nav class="hero__index" aria-label="空间索引">
@@ -153,77 +137,55 @@
     max-width: 40rem;
   }
 
-  .hero__meta {
+  .hero__name {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    color: var(--color-text-subtle);
-    margin-bottom: clamp(1.6rem, 3vh, 2.4rem);
-  }
-
-  .hero__meta-sep {
-    color: var(--color-border-strong);
-  }
-
-  .hero__thesis {
-    font-size: clamp(2.15rem, 4.4vw, 3.7rem);
-    line-height: 1.3;
+    align-items: baseline;
+    gap: 0.45rem 1.05rem;
+    font-size: clamp(2.55rem, 5.2vw, 4.25rem);
+    line-height: 1.15;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
     color: var(--color-text);
-    margin-bottom: clamp(1.5rem, 3vh, 2rem);
-    text-wrap: balance;
+    margin-bottom: 0.9rem;
   }
 
-  .hero__thesis-accent {
+  .hero__name-zh {
+    color: var(--color-text);
+  }
+
+  .hero__name-latin {
+    font-family: var(--font-mono);
+    font-size: clamp(0.95rem, 1.55vw, 1.25rem);
+    font-weight: 400;
+    letter-spacing: 0.08em;
     color: var(--color-primary-ink);
   }
 
+  .hero__affiliation {
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--color-text-subtle);
+    margin-bottom: clamp(1.5rem, 3.2vh, 2.2rem);
+  }
+
   .hero__bio {
-    max-width: 33rem;
+    max-width: 34rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
     font-size: 1.02rem;
-    line-height: 2;
+    line-height: 1.9;
     color: var(--color-text-muted);
     text-wrap: pretty;
-  }
-
-  .hero__signature {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-top: clamp(1.8rem, 4vh, 2.8rem);
-  }
-
-  .hero__signature-rule {
-    width: 1.8rem;
-    height: 1px;
-    background: rgba(44, 40, 37, 0.3);
-  }
-
-  .hero__signature-name {
-    font-size: 0.98rem;
-    font-weight: 600;
-    color: var(--color-text);
-    letter-spacing: 0.06em;
-  }
-
-  .hero__signature-latin {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
-    color: var(--color-text-subtle);
   }
 
   .hero__links {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 1.4rem;
-    margin-top: 1.5rem;
+    gap: 1.5rem;
+    margin-top: clamp(1.8rem, 3.6vh, 2.4rem);
   }
 
   /* a 与 button 混排：统一字体、清零浏览器默认内边距，保证基线对齐 */
@@ -511,13 +473,17 @@
       max-width: none;
     }
 
-    .hero__thesis {
-      font-size: clamp(1.95rem, 7.2vw, 2.6rem);
+    .hero__name {
+      font-size: clamp(2.15rem, 8.2vw, 2.95rem);
+    }
+
+    .hero__affiliation {
+      font-size: 0.9rem;
     }
 
     .hero__bio {
       font-size: 0.96rem;
-      line-height: 1.9;
+      line-height: 1.85;
     }
 
     .hero__index {
@@ -544,19 +510,8 @@
       padding: 4.5rem var(--space-md) var(--space-lg);
     }
 
-    .hero__meta {
-      font-size: 0.64rem;
-      letter-spacing: 0.08em;
-    }
-
     .hero__links {
-      gap: 1.1rem;
-    }
-
-    .hero__status {
-      font-size: 0.63rem;
-      line-height: 1.7;
-      align-items: flex-start;
+      gap: 1.25rem;
     }
   }
 
