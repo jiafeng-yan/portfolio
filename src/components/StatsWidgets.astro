@@ -346,8 +346,9 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
                   </div>
                 </div>
                 <div class="github-calendar__footer">
-                  <div class="github-calendar__scroll-hint" id="github-scroll-hint">
-                    <span class="github-calendar__scroll-hint-text">← 滑动查看更多 →</span>
+                  <div class="calendar-hint" id="github-scroll-hint">
+                    <span class="calendar-hint__scroll">← 滑动查看更多 →</span>
+                    <span class="calendar-hint__edge">移至外侧滚动</span>
                   </div>
                   <div class="github-calendar__legend">
                     <span class="github-calendar__legend-text">少</span>
@@ -519,8 +520,9 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
                   </div>
                 </div>
                 <div class="leetcode-calendar__footer">
-                  <div class="leetcode-calendar__scroll-hint" id="leetcode-scroll-hint">
-                    <span class="leetcode-calendar__scroll-hint-text">← 滑动查看更多 →</span>
+                  <div class="calendar-hint" id="leetcode-scroll-hint">
+                    <span class="calendar-hint__scroll">← 滑动查看更多 →</span>
+                    <span class="calendar-hint__edge">移至外侧滚动</span>
                   </div>
                   <div class="leetcode-calendar__legend">
                     <span class="leetcode-calendar__legend-text">少</span>
@@ -931,25 +933,29 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
 
     window.addEventListener('resize', updateMonthLayout, { signal });
 
-    // 提示放在日历两侧的留白里，避开横向滚动容器的裁剪。
+    // 宽屏在两侧提示，窄屏复用日历下方的滑动提示位置。
     const row = scrollContainer.closest('.stats-row');
     const gutters = row?.querySelector<HTMLElement>('.scroll-gutters');
+    const scrollHint = document.getElementById(`${type}-scroll-hint`);
     let gutterTimer: number | undefined;
-    const hideGutters = () => {
+    const hideBoundaryHint = () => {
       window.clearTimeout(gutterTimer);
       gutters?.removeAttribute('data-direction');
+      scrollHint?.removeAttribute('data-direction');
     };
-    const showGutters = (direction: 'up' | 'down') => {
-      if (!row || !gutters) return;
-      const rect = scrollContainer.getBoundingClientRect();
-      const center = rect.top + rect.height / 2 - row.getBoundingClientRect().top;
-      gutters.style.setProperty('--gutter-y', `${center}px`);
-      gutters.dataset.direction = direction;
+    const showBoundaryHint = (direction: 'up' | 'down') => {
+      if (row && gutters && gutters.dataset.direction !== direction) {
+        const rect = scrollContainer.getBoundingClientRect();
+        const center = rect.top + rect.height / 2 - row.getBoundingClientRect().top;
+        gutters.style.setProperty('--gutter-y', `${center}px`);
+        gutters.dataset.direction = direction;
+      }
+      if (scrollHint) scrollHint.dataset.direction = direction;
       window.clearTimeout(gutterTimer);
-      gutterTimer = window.setTimeout(hideGutters, 1400);
+      gutterTimer = window.setTimeout(hideBoundaryHint, 1400);
     };
-    signal.addEventListener('abort', hideGutters, { once: true });
-    scrollContainer.addEventListener('mouseleave', hideGutters, { signal });
+    signal.addEventListener('abort', hideBoundaryHint, { once: true });
+    scrollContainer.addEventListener('mouseleave', hideBoundaryHint, { signal });
 
     // 鼠标滚轮横向滑动
     // 指针在日历上时始终接管滚轮：到头后停在原地，不再把滚动交还给页面。
@@ -973,14 +979,15 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
       event.preventDefault();
       // 阻止冒泡到 Lenis，否则页面会跟着一起滚
       event.stopPropagation();
-      const next = Math.min(maxScroll, Math.max(0, scrollContainer.scrollLeft + delta));
-      scrollContainer.scrollLeft = next;
-      if (delta < 0 && next <= 1) {
-        showGutters('up');
-      } else if (delta > 0 && next >= maxScroll - 1) {
-        showGutters('down');
-      } else if (gutters?.hasAttribute('data-direction')) {
-        hideGutters();
+      // 与项目面板一致，到边界后继续滚动才提示。
+      const previous = scrollContainer.scrollLeft;
+      scrollContainer.scrollLeft = Math.min(maxScroll, Math.max(0, previous + delta));
+      if (delta < 0 && previous <= 1) {
+        showBoundaryHint('up');
+      } else if (delta > 0 && previous >= maxScroll - 1) {
+        showBoundaryHint('down');
+      } else {
+        hideBoundaryHint();
       }
     };
     scrollContainer.addEventListener('wheel', handleWheel, { passive: false, signal });
@@ -990,45 +997,15 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
       scrollContainer.scrollTo({ left: scrollContainer.scrollWidth, behavior: 'smooth' });
     }, 100);
 
-    const scrollHint = document.querySelector(`.${type}-calendar__scroll-hint`);
-    let hintHidden = false;
-    let hintTimeout: ReturnType<typeof setTimeout> | null = null;
-
-    const hideHint = () => {
-      if (scrollHint) {
-        scrollHint.style.opacity = '0';
-        setTimeout(() => {
-          scrollHint.style.display = 'none';
-        }, 300);
-      }
-    };
-
-    const showHint = () => {
-      if (scrollHint) {
-        scrollHint.style.display = 'flex';
-        setTimeout(() => {
-          scrollHint.style.opacity = '1';
-        }, 10);
-      }
-    };
-
+    let hintTimeout: number | undefined;
     scrollContainer.addEventListener('scroll', () => {
-      if (!hintHidden) {
-        hideHint();
-        hintHidden = true;
-      }
-
-      // 清除之前的定时器
-      if (hintTimeout) {
-        clearTimeout(hintTimeout);
-      }
-
-      // 停止滚动 5 秒后重新显示提示
-      hintTimeout = setTimeout(() => {
-        showHint();
-        hintHidden = false;
+      scrollHint?.setAttribute('data-scrolling', '');
+      window.clearTimeout(hintTimeout);
+      hintTimeout = window.setTimeout(() => {
+        scrollHint?.removeAttribute('data-scrolling');
       }, 5000);
     }, { signal });
+    signal.addEventListener('abort', () => window.clearTimeout(hintTimeout), { once: true });
 
     let isDown = false;
     let startX = 0;
@@ -1404,20 +1381,52 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
     position: relative;
   }
 
-  .github-calendar__scroll-hint {
+  /* 两种提示占用同一网格，轮换时不挤动图例或改变日历高度。 */
+  .calendar-hint {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    font-size: 0.68rem;
+  }
+
+  .calendar-hint > span {
+    grid-area: 1 / 1;
+  }
+
+  .calendar-hint__scroll {
+    color: var(--color-text-muted);
+    opacity: 0.6;
     transition: opacity 0.3s ease;
   }
 
-  .github-calendar__scroll-hint-text {
-    font-size: 0.65rem;
-    color: var(--color-text-muted);
-    opacity: 0.6;
+  .calendar-hint[data-scrolling] .calendar-hint__scroll {
+    opacity: 0;
+  }
+
+  .calendar-hint__edge {
+    visibility: hidden;
+    color: var(--color-primary-ink);
+    font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .calendar-hint[data-direction] .calendar-hint__scroll {
+      visibility: hidden;
+    }
+
+    .calendar-hint[data-direction] .calendar-hint__edge {
+      visibility: visible;
+    }
+
+    .calendar-hint[data-direction='up'] .calendar-hint__edge::after {
+      content: ' ↑';
+    }
+
+    .calendar-hint[data-direction='down'] .calendar-hint__edge::after {
+      content: ' ↓';
+    }
   }
 
   .github-calendar__years {
@@ -1888,22 +1897,6 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
     margin-top: 8px;
     gap: 8px;
     position: relative;
-  }
-
-  .leetcode-calendar__scroll-hint {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.3s ease;
-  }
-
-  .leetcode-calendar__scroll-hint-text {
-    font-size: 0.65rem;
-    color: var(--color-text-muted);
-    opacity: 0.6;
   }
 
   .leetcode-calendar__years {
@@ -2456,8 +2449,7 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
       flex-wrap: wrap;
     }
 
-    .github-calendar__scroll-hint,
-    .leetcode-calendar__scroll-hint {
+    .calendar-hint {
       position: static;
       left: auto;
       transform: none;
@@ -2473,8 +2465,7 @@ const leetcodeLogoSrc = `${assetBase}leetcode-logo.webp`;
         flex-wrap: wrap;
       }
 
-      .github-calendar__scroll-hint,
-      .leetcode-calendar__scroll-hint {
+      .calendar-hint {
         position: static;
         left: auto;
         transform: none;

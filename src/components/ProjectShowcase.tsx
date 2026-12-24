@@ -120,12 +120,14 @@ function ProjectDeckPanel({
 }) {
   const total = group.projects.length;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [leaving, setLeaving] = useState<LeavingState | null>(null);
   const [wrapNotice, setWrapNotice] = useState<WrapNotice | null>(null);
 
   const panelRef = useRef<HTMLElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
+  const expandedHeightRef = useRef(0);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const leaveTimerRef = useRef<number | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
@@ -209,6 +211,7 @@ function ProjectDeckPanel({
       clearNoticeTimer();
       clearDragVisuals();
       setDrawerOpen(false);
+      setDetailsExpanded(false);
       setLeaving(null);
       setWrapNotice(null);
     }
@@ -221,6 +224,30 @@ function ProjectDeckPanel({
       slotEl.inert = isMobileDeck && index !== activeIndex;
     });
   }, [isMobileDeck, activeIndex, total]);
+
+  // 切卡时同步收起旧卡，避免重新翻回时保留展开状态。
+  const selectCard = useCallback((index: number) => {
+    if (detailsExpanded && cardsRef.current) {
+      expandedHeightRef.current = cardsRef.current.offsetHeight;
+    }
+    setDetailsExpanded(false);
+    setActiveIndex(index);
+  }, [detailsExpanded]);
+
+  // 只在离开展开卡时缓动收短，动画结束后仍由当前卡内容决定高度。
+  useEffect(() => {
+    const from = expandedHeightRef.current;
+    expandedHeightRef.current = 0;
+    const cards = cardsRef.current;
+    if (!from || !cards || !isMobileDeck || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = cards.offsetHeight;
+    if (from <= to) return;
+    const animation = cards.animate(
+      [{ minHeight: `${from}px` }, { minHeight: `${to}px` }],
+      { duration: NORMAL_LEAVE_MS, easing: 'ease-out' }
+    );
+    return () => animation.cancel();
+  }, [activeIndex, isMobileDeck]);
 
   const stepDeck = useCallback(
     (direction: 'next' | 'prev', startX = 0, startRot = 0) => {
@@ -244,7 +271,7 @@ function ProjectDeckPanel({
         startX,
         startRot
       });
-      setActiveIndex(nextIndex);
+      selectCard(nextIndex);
       setDrawerOpen(false);
 
       if (isWrap) {
@@ -271,7 +298,7 @@ function ProjectDeckPanel({
         leaveTimerRef.current = null;
       }, duration);
     },
-    [activeIndex, total, clearLeaveTimer, clearNoticeTimer, clearDragVisuals]
+    [activeIndex, total, selectCard, clearLeaveTimer, clearNoticeTimer, clearDragVisuals]
   );
 
   const jumpToCard = useCallback(
@@ -285,9 +312,9 @@ function ProjectDeckPanel({
       clearNoticeTimer();
       setLeaving(null);
       setWrapNotice(null);
-      setActiveIndex(targetIndex);
+      selectCard(targetIndex);
     },
-    [activeIndex, total, clearLeaveTimer, clearNoticeTimer, clearDragVisuals]
+    [activeIndex, total, selectCard, clearLeaveTimer, clearNoticeTimer, clearDragVisuals]
   );
 
   useEffect(() => {
@@ -571,7 +598,12 @@ function ProjectDeckPanel({
               aria-hidden={isMobileDeck ? index !== activeIndex : undefined}
               style={slotStyle}
             >
-              <ProjectCard project={project} compact={isMobileDeck} />
+              <ProjectCard
+                project={project}
+                compact={isMobileDeck}
+                expanded={index === activeIndex && detailsExpanded}
+                onToggleDetails={() => setDetailsExpanded((open) => !open)}
+              />
             </div>
           );
         })}
@@ -1220,10 +1252,6 @@ export function ProjectShowcase({ groups }: Props) {
             grid-template-columns: 1fr;
           }
 
-          .project-showcase .scroll-gutters {
-            display: none;
-          }
-
           .project-showcase__panel {
             width: 100%;
             max-width: 100%;
@@ -1373,17 +1401,17 @@ export function ProjectShowcase({ groups }: Props) {
             transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
           }
 
-          /* 只有当前卡参与网格测高。垫卡贴合当前卡，离场动画保留原卡高度。 */
+          /* 只有当前卡参与测高，垫卡和离场卡都限制在卡堆内，避免盖住翻页控件。 */
           .project-deck__slot[aria-hidden='true'] {
             position: absolute;
             inset: 0;
           }
 
-          .project-deck__slot[aria-hidden='true'].project-deck__slot--is-leaving {
-            bottom: auto;
+          .project-deck__slot[data-deck-depth='0'] .project-card {
+            min-height: 100%;
           }
 
-          .project-deck__slot[aria-hidden='true']:not(.project-deck__slot--is-leaving) .project-card {
+          .project-deck__slot[aria-hidden='true'] .project-card {
             height: 100%;
             overflow: hidden;
           }

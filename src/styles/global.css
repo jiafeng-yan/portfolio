@@ -375,13 +375,6 @@ a[data-cursor-hover]:hover {
     display: none !important;
   }
 
-  /* Ensure cards are always expanded on touch */
-  .project-card__content {
-    max-height: 500px !important;
-    opacity: 1 !important;
-    margin-top: var(--space-md);
-  }
-
   /* Remove hover-dependent transforms on touch */
   a[data-cursor-hover]:hover {
     transform: none;

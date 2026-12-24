@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import gsap from 'gsap';
 import './ProjectCard.css';
 import type { ProjectItem } from '../data/portfolio';
@@ -6,6 +6,8 @@ import type { ProjectItem } from '../data/portfolio';
 interface Props {
   project: ProjectItem;
   compact: boolean;
+  expanded: boolean;
+  onToggleDetails: () => void;
 }
 
 const LinkIcons = {
@@ -38,8 +40,7 @@ const LinkLabels = {
   demo: 'Demo'
 };
 
-export function ProjectCard({ project, compact }: Props) {
-  const [expanded, setExpanded] = useState(false);
+export function ProjectCard({ project, compact, expanded, onToggleDetails }: Props) {
   const cardRef = useRef<HTMLElement>(null);
   const tiltTarget = useRef({ x: 0, y: 0 });
 
@@ -159,7 +160,11 @@ export function ProjectCard({ project, compact }: Props) {
                   data-magnetic
                 >
                   {LinkIcons[link.type]}
-                  <span className="project-card__link-label">{LinkLabels[link.type]}</span>
+                  <span className="project-card__link-label">
+                    {project.publication?.primaryUrl === link.url
+                      ? project.publication.primaryLinkLabel
+                      : LinkLabels[link.type]}
+                  </span>
                 </a>
               ))}
             </div>
@@ -170,7 +175,7 @@ export function ProjectCard({ project, compact }: Props) {
               className="project-card__toggle"
               aria-controls={`project-details-${project.id}`}
               aria-expanded={expanded}
-              onClick={() => setExpanded(!expanded)}
+              onClick={onToggleDetails}
             >
               {expanded ? '收起细节' : '展开细节'}
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">

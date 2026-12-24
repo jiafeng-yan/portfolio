@@ -25,12 +25,6 @@ const profileRows = [
     title: '数据结构、操作系统、计算机网络、计算机组成原理、编译原理、机器学习、人工智能、计算机视觉、自然语言处理、数据挖掘、信息检索',
     detail: '概率论与数理统计 99 · Python 98 · 高等数学 96 · C++ 95 · 离散数学 95',
     meta: '本科核心课'
-  },
-  {
-    label: '联系',
-    title: PUBLIC_CONTACTS.email,
-    detail: `GitHub：${PUBLIC_CONTACTS.githubHandle} · Google Scholar`,
-    meta: ''
   }
 ];
 ---
@@ -55,6 +49,35 @@ const profileRows = [
         <span class="profile__row-meta">{row.meta}</span>
       </article>
     ))}
+    <article class="profile__row profile__contact spotlight-card" data-spotlight>
+      <span class="profile__row-label">联系</span>
+      <div>
+        <h3>
+          <button
+            type="button"
+            data-copy={PUBLIC_CONTACTS.email}
+            aria-label={`复制邮箱 ${PUBLIC_CONTACTS.email}`}
+            title="复制邮箱"
+            data-cursor-hover
+            data-no-magnetic
+          >
+            <span>{PUBLIC_CONTACTS.email}</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <rect x="8" y="8" width="13" height="13" rx="2" />
+              <path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1" />
+            </svg>
+          </button>
+        </h3>
+        <p>
+          <a href={PUBLIC_CONTACTS.githubUrl} target="_blank" rel="noopener noreferrer" data-cursor-hover>
+            GitHub @{PUBLIC_CONTACTS.githubHandle} <span aria-hidden="true">↗</span>
+          </a>
+          <a href={PUBLIC_CONTACTS.scholarUrl} target="_blank" rel="noopener noreferrer" data-cursor-hover>
+            Google Scholar <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -135,6 +158,42 @@ const profileRows = [
     line-height: 1.7;
   }
 
+  .profile__contact > div {
+    grid-column: 2 / -1;
+    min-width: 0;
+  }
+
+  .profile__contact button {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    gap: 0.45rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .profile__contact svg {
+    flex: none;
+    color: var(--color-primary-ink);
+  }
+
+  .profile__contact p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.25rem;
+  }
+
+  .profile__contact :is(a, button):is(:hover, :focus-visible) {
+    color: var(--color-primary-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
   @media (max-width: 900px) {
     .profile {
       grid-template-columns: 1fr;
@@ -163,6 +222,10 @@ const profileRows = [
 
     .profile__row-meta {
       order: -1;
+    }
+
+    .profile__contact > div {
+      grid-column: 1;
     }
   }
 </style>
